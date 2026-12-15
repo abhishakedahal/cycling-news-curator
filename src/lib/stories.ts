@@ -12,24 +12,29 @@ export async function getPublishedStories(): Promise<StoryEntry[]> {
 
 
 /**
- * Reorder stories (newest first) so the same source does not repeat
- * within `minGap` positions: at least `minGap` stories from other
- * sites sit between two stories from the same site. Recency order is
- * preserved as much as the gap allows; when a list is too small or too
- * dominated by one source to honour the full gap, the gap is relaxed
- * step by step rather than dropping any story.
+ * Order stories newest-first, keeping at least `minGap` stories from
+ * other sites between repeats from the same site. To preserve recency,
+ * stories are only reordered within the same calendar day: a story is
+ * never moved ahead of, or behind, a story from a different day.
+ * Input must already be sorted newest-first.
  */
 export function spreadBySource<T extends StoryEntry>(list: T[], minGap = 5): T[] {
-  const remaining = [...list];
+  const dayKey = (s: T) => s.data.publishedAt.toISOString().slice(0, 10);
   const result: T[] = [];
-  while (remaining.length > 0) {
-    let picked = -1;
-    for (let gap = Math.min(minGap, result.length); gap >= 0 && picked === -1; gap--) {
-      const recentSources = new Set(result.slice(-gap).map((s) => s.data.sourceDomain));
-      picked = remaining.findIndex((s) => !recentSources.has(s.data.sourceDomain));
+  let i = 0;
+  while (i < list.length) {
+    const day = dayKey(list[i]);
+    const group: T[] = [];
+    while (i < list.length && dayKey(list[i]) === day) group.push(list[i++]);
+    while (group.length > 0) {
+      let picked = -1;
+      for (let gap = Math.min(minGap, result.length); gap >= 0 && picked === -1; gap--) {
+        const recentSources = new Set(result.slice(-gap).map((s) => s.data.sourceDomain));
+        picked = group.findIndex((s) => !recentSources.has(s.data.sourceDomain));
+      }
+      if (picked === -1) picked = 0;
+      result.push(group.splice(picked, 1)[0]);
     }
-    if (picked === -1) picked = 0;
-    result.push(remaining.splice(picked, 1)[0]);
   }
   return result;
 }
