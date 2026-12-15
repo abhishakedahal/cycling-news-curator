@@ -29,6 +29,8 @@ const topicBuckets = TOPICS.map((topic) => ({
   items: spreadBySource(stories.filter((s) => s.data.topic === topic.slug)).slice(0, 3),
 })).filter((b) => b.items.length > 0);
 
+const tickerStories = stories.slice(0, 5);
+
 const todayFormatted = new Date().toLocaleDateString('en-US', {
   weekday: 'long',
   month: 'long',
@@ -47,18 +49,27 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
         <p class="text-[13px] text-[var(--gn-text-muted)] mt-0.5">{todayFormatted}</p>
       </div>
 
-      <div class="inline-flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-[var(--gn-surface)] border border-[var(--gn-border)] self-start sm:self-auto">
-        <div class="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-500 shrink-0">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 17a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM4.22 5.64a1 1 0 0 1 1.42-1.42l1.41 1.42a1 1 0 1 1-1.41 1.41L4.22 5.64Zm12.73 12.72a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 1 1-1.42 1.42l-1.41-1.42ZM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm17 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1ZM5.64 19.78a1 1 0 0 1-1.42-1.42l1.42-1.41a1 1 0 1 1 1.41 1.41l-1.41 1.42ZM18.36 7.05a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41Z" />
-          </svg>
-        </div>
-        <div class="text-xs leading-snug">
-          <div class="flex items-center gap-2">
-            <span class="font-medium text-[var(--gn-text)]">{settings.weatherLabel}</span>
-            <span class="text-base font-medium text-[var(--gn-text)]">{settings.weatherTemp}</span>
+      <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[var(--gn-surface)] border border-[var(--gn-border)] self-start sm:self-auto min-w-0 flex-1 sm:max-w-[560px]">
+        <span class="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[var(--gn-accent-text)]">Latest</span>
+        <div class="news-ticker min-w-0 flex-1 overflow-hidden" aria-label="Latest cycling news">
+          <div class="news-ticker-track flex whitespace-nowrap">
+            {[0, 1].map((copy) => (
+              <span class="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
+                {tickerStories.map((story) => (
+                  <a
+                    href={story.data.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabindex={copy === 1 ? -1 : undefined}
+                    class="mx-4 text-[13px] text-[var(--gn-text)] hover:underline"
+                  >
+                    <span class="font-medium text-[var(--gn-text-muted)]">{story.data.source}:</span>{' '}
+                    {story.data.title}
+                  </a>
+                ))}
+              </span>
+            ))}
           </div>
-          <p class="text-[var(--gn-text-muted)]">{settings.weatherSummary}</p>
         </div>
       </div>
     </div>
@@ -293,4 +304,22 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
       });
     })();
   </script>
+
+  <style>
+    .news-ticker-track {
+      animation: news-ticker-scroll 60s linear infinite;
+      width: max-content;
+    }
+    .news-ticker:hover .news-ticker-track,
+    .news-ticker:focus-within .news-ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes news-ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .news-ticker-track { animation: none; }
+    }
+  </style>
 </Layout>
