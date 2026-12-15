@@ -1,0 +1,9 @@
+{
+  "name": "Pinkbike",
+  "domain": "pinkbike.com",
+  "rssUrl": "https://www.pinkbike.com/pinkbike_xml_feed.php",
+  "defaultTopic": "gravel-mtb",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#8430ce"
+}

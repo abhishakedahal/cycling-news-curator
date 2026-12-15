@@ -1,0 +1,264 @@
+---
+import { TOPICS } from '../lib/topics';
+import { withBase } from '../lib/url';
+
+interface Props {
+  activeTab: string;
+  settings: {
+    brandPrefix: string;
+    brandSuffix: string;
+  };
+}
+
+const { activeTab, settings } = Astro.props;
+
+const primaryLinks = [
+  { id: 'home', label: 'Home', href: withBase('/') },
+  { id: 'for-you', label: 'For you', href: withBase('/for-you/') },
+  { id: 'following', label: 'Following', href: withBase('/following/') },
+  { id: 'showcase', label: 'News Showcase', href: withBase('/showcase/') },
+];
+---
+
+<header class="sticky top-0 z-40 bg-[var(--gn-surface)] border-b border-[var(--gn-border)]">
+  <!-- Top row: Hamburger, Brand, Search, Utility Actions -->
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <!-- Left: Menu & Brand -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        id="gn-menu-btn"
+        type="button"
+        aria-label="Main menu"
+        class="p-2.5 rounded-full text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-hover)] transition cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <a href={withBase('/')} class="flex items-center gap-1.5 select-none">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#1a73e8] text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="6.5" cy="16.5" r="3.5" />
+            <circle cx="17.5" cy="16.5" r="3.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 16.5 11 9.5h4l2.5 7M11 9.5l1.5 7H6.5M14.5 7h3" />
+          </svg>
+        </span>
+        <span class="text-[21px] tracking-tight font-medium text-[var(--gn-text)]">
+          <span class="text-[#1a73e8] font-semibold">{settings.brandPrefix}</span>
+          <span class="text-[var(--gn-text-muted)] font-normal ml-0.5">{settings.brandSuffix}</span>
+        </span>
+      </a>
+    </div>
+
+    <!-- Center: Google News Search Bar -->
+    <div class="flex-1 max-w-[680px] hidden sm:block">
+      <div class="relative flex items-center bg-[var(--gn-surface-hover)] dark:bg-[#303134] rounded-lg px-3.5 h-11 border border-transparent focus-within:bg-[var(--gn-surface)] focus-within:border-[var(--gn-border)] focus-within:shadow-sm transition-all">
+        <svg class="w-5 h-5 text-[var(--gn-text-muted)] shrink-0 mr-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+        </svg>
+        <input
+          id="gn-search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Search for cycling topics, teams, gear & sources"
+          class="w-full bg-transparent text-sm text-[var(--gn-text)] placeholder-[var(--gn-text-muted)] outline-none"
+        />
+        <button
+          id="gn-search-clear"
+          type="button"
+          aria-label="Clear search"
+          class="hidden p-1 rounded-full text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-hover)] cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Editorial Queue, CMS Admin, Theme -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <a
+        href={withBase('/editorial/')}
+        title="Editorial Queue & AI Agent Review"
+        class:list={[
+          'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition',
+          activeTab === 'editorial'
+            ? 'bg-[var(--gn-accent-soft)] text-[var(--gn-accent-text)] border-transparent'
+            : 'border-[var(--gn-border)] text-[var(--gn-text-secondary)] hover:bg-[var(--gn-surface-hover)]',
+        ]}
+      >
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        Editorial Queue
+      </a>
+
+      <a
+        href={withBase('/admin/')}
+        title="Open Sveltia CMS Admin Dashboard"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#1a73e8] text-white hover:bg-[#1557b0] transition"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 18.55 2.8a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
+        </svg>
+        <span>Admin CMS</span>
+      </a>
+
+      <button
+        id="gn-theme-toggle"
+        type="button"
+        aria-label="Toggle dark mode"
+        title="Toggle light/dark theme"
+        class="p-2 rounded-full text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-hover)] transition cursor-pointer"
+      >
+        <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+        </svg>
+        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Horizontal Google News Category Tab Strip -->
+  <nav aria-label="Primary categories" class="max-w-[1440px] mx-auto px-3 sm:px-6">
+    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar text-[14px] font-medium">
+      {primaryLinks.map((link) => {
+        const isActive = activeTab === link.id;
+        return (
+          <a
+            href={link.href}
+            class:list={[
+              'relative px-3 py-2.5 whitespace-nowrap rounded-t-md transition-colors',
+              isActive
+                ? 'text-[var(--gn-accent-text)]'
+                : 'text-[var(--gn-text-muted)] hover:text-[var(--gn-text)]',
+            ]}
+          >
+            {link.label}
+            {isActive && (
+              <span class="absolute left-2 right-2 bottom-0 h-[3px] rounded-t-full bg-[var(--gn-accent)]" />
+            )}
+          </a>
+        );
+      })}
+
+      <span class="h-5 w-px bg-[var(--gn-border)] mx-2 shrink-0" aria-hidden="true" />
+
+      {TOPICS.map((topic) => {
+        const isActive = activeTab === topic.slug;
+        return (
+          <a
+            href={withBase(`/topic/${topic.slug}/`)}
+            class:list={[
+              'relative px-3 py-2.5 whitespace-nowrap rounded-t-md transition-colors',
+              isActive
+                ? 'text-[var(--gn-accent-text)]'
+                : 'text-[var(--gn-text-muted)] hover:text-[var(--gn-text)]',
+            ]}
+          >
+            {topic.shortLabel}
+            {isActive && (
+              <span class="absolute left-2 right-2 bottom-0 h-[3px] rounded-t-full bg-[var(--gn-accent)]" />
+            )}
+          </a>
+        );
+      })}
+    </div>
+  </nav>
+</header>
+
+<!-- Search status banner (shown when typing in search) -->
+<div id="gn-search-banner" class="hidden max-w-[1280px] mx-auto px-4 sm:px-6 pt-4">
+  <div class="flex items-center justify-between bg-[var(--gn-accent-soft)] text-[var(--gn-accent-text)] px-4 py-2.5 rounded-xl text-sm font-medium">
+    <span id="gn-search-banner-text"></span>
+    <button
+      type="button"
+      onclick="document.getElementById('gn-search-clear')?.click()"
+      class="underline text-xs cursor-pointer"
+    >
+      Clear filter
+    </button>
+  </div>
+</div>
+
+<!-- Mobile / Left Slide-over Navigation Drawer -->
+<div id="gn-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/40 transition-opacity"></div>
+<aside
+  id="gn-mobile-drawer"
+  aria-label="Navigation drawer"
+  class="fixed top-0 left-0 z-50 h-full w-72 bg-[var(--gn-surface)] border-r border-[var(--gn-border)] shadow-xl -translate-x-full transition-transform duration-200 flex flex-col"
+>
+  <div class="h-16 px-4 flex items-center justify-between border-b border-[var(--gn-divider)]">
+    <span class="text-lg font-semibold text-[var(--gn-text)]">
+      <span class="text-[#1a73e8]">{settings.brandPrefix}</span> {settings.brandSuffix}
+    </span>
+    <button
+      id="gn-drawer-close"
+      type="button"
+      aria-label="Close menu"
+      class="p-2 rounded-full text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-hover)] cursor-pointer"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto py-3 px-2 space-y-1 text-sm">
+    {primaryLinks.map((link) => (
+      <a
+        href={link.href}
+        class:list={[
+          'flex items-center px-4 py-2.5 rounded-full font-medium transition',
+          activeTab === link.id
+            ? 'bg-[var(--gn-accent-soft)] text-[var(--gn-accent-text)]'
+            : 'text-[var(--gn-text-secondary)] hover:bg-[var(--gn-surface-hover)]',
+        ]}
+      >
+        {link.label}
+      </a>
+    ))}
+
+    <div class="my-2 border-t border-[var(--gn-divider)]"></div>
+    <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--gn-text-muted)]">
+      Cycling Topics
+    </p>
+    {TOPICS.map((topic) => (
+      <a
+        href={withBase(`/topic/${topic.slug}/`)}
+        class:list={[
+          'flex items-center gap-2.5 px-4 py-2 rounded-full transition',
+          activeTab === topic.slug
+            ? 'bg-[var(--gn-accent-soft)] text-[var(--gn-accent-text)] font-medium'
+            : 'text-[var(--gn-text-secondary)] hover:bg-[var(--gn-surface-hover)]',
+        ]}
+      >
+        <span class="w-2.5 h-2.5 rounded-full shrink-0" style={`background:${topic.accent}`}></span>
+        <span>{topic.label}</span>
+      </a>
+    ))}
+
+    <div class="my-2 border-t border-[var(--gn-divider)]"></div>
+    <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--gn-text-muted)]">
+      Editor &amp; AI Curator
+    </p>
+    <a
+      href={withBase('/editorial/')}
+      class="flex items-center justify-between px-4 py-2.5 rounded-full text-[var(--gn-text-secondary)] hover:bg-[var(--gn-surface-hover)]"
+    >
+      <span>Editorial Queue</span>
+      <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+        Review
+      </span>
+    </a>
+    <a
+      href={withBase('/admin/')}
+      class="flex items-center justify-between px-4 py-2.5 rounded-full text-[#1a73e8] font-medium hover:bg-[var(--gn-accent-soft)]"
+    >
+      <span>Sveltia Admin CMS</span>
+      <span>→</span>
+    </a>
+  </div>
+</aside>

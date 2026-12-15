@@ -1,0 +1,235 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FullCoverageModal from '../components/FullCoverageModal.astro';
+import { getSiteSettings } from '../lib/stories';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title?: string;
+  activeTab?: string;
+  description?: string;
+}
+
+const settings = await getSiteSettings();
+const {
+  title = settings.siteTitle,
+  activeTab = 'home',
+  description = 'Curated cycling news from independent publications worldwide.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('gn-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[var(--gn-bg)] text-[var(--gn-text)] antialiased">
+    <Header activeTab={activeTab} settings={settings} />
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+    <Footer settings={settings} />
+    <FullCoverageModal />
+
+    <script is:inline>
+      (() => {
+        // Theme toggle
+        const themeBtn = document.getElementById('gn-theme-toggle');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+              localStorage.setItem('gn-theme', isDark ? 'dark' : 'light');
+            } catch {}
+          });
+        }
+
+        // Mobile drawer toggle
+        const menuBtn = document.getElementById('gn-menu-btn');
+        const drawer = document.getElementById('gn-mobile-drawer');
+        const backdrop = document.getElementById('gn-drawer-backdrop');
+        const closeDrawerBtn = document.getElementById('gn-drawer-close');
+
+        const openDrawer = () => {
+          drawer?.classList.remove('-translate-x-full');
+          backdrop?.classList.remove('hidden');
+        };
+        const closeDrawer = () => {
+          drawer?.classList.add('-translate-x-full');
+          backdrop?.classList.add('hidden');
+        };
+
+        menuBtn?.addEventListener('click', openDrawer);
+        backdrop?.addEventListener('click', closeDrawer);
+        closeDrawerBtn?.addEventListener('click', closeDrawer);
+
+        // Bookmark / Save & Hide Source persistence
+        const getSavedSet = (key) => {
+          try {
+            return new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+          } catch {
+            return new Set();
+          }
+        };
+        const setSavedSet = (key, set) => {
+          try {
+            localStorage.setItem(key, JSON.stringify([...set]));
+          } catch {}
+        };
+
+        // Apply hidden sources immediately on load
+        const applyHiddenSources = () => {
+          const hidden = getSavedSet('gn-hidden-sources');
+          document.querySelectorAll('[data-story-source]').forEach((el) => {
+            const src = el.getAttribute('data-story-source');
+            if (src && hidden.has(src)) {
+              el.classList.add('hidden');
+            } else {
+              el.classList.remove('hidden');
+            }
+          });
+        };
+        applyHiddenSources();
+
+        // Story three-dot menus
+        document.addEventListener('click', (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+
+          const menuTrigger = target.closest('[data-menu-trigger]');
+          if (menuTrigger) {
+            e.preventDefault();
+            e.stopPropagation();
+            const menuId = menuTrigger.getAttribute('data-menu-trigger');
+            document.querySelectorAll('[data-story-menu]').forEach((m) => {
+              if (m.id !== menuId) m.classList.add('hidden');
+            });
+            const menu = menuId ? document.getElementById(menuId) : null;
+            menu?.classList.toggle('hidden');
+            return;
+          }
+
+          const saveBtn = target.closest('[data-save-story]');
+          if (saveBtn) {
+            e.preventDefault();
+            const payload = saveBtn.getAttribute('data-save-story');
+            if (payload) {
+              const saved = getSavedSet('gn-saved-stories');
+              const parsed = JSON.parse(payload);
+              const existing = [...saved].find((item) => item.url === parsed.url);
+              if (existing) {
+                saved.delete(existing);
+                saveBtn.textContent = 'Save for later';
+              } else {
+                saved.add(parsed);
+                saveBtn.textContent = 'Saved in Following ✓';
+              }
+              setSavedSet('gn-saved-stories', saved);
+            }
+            target.closest('[data-story-menu]')?.classList.add('hidden');
+            return;
+          }
+
+          const hideBtn = target.closest('[data-hide-source]');
+          if (hideBtn) {
+            e.preventDefault();
+            const src = hideBtn.getAttribute('data-hide-source');
+            if (src) {
+              const hidden = getSavedSet('gn-hidden-sources');
+              hidden.add(src);
+              setSavedSet('gn-hidden-sources', hidden);
+              applyHiddenSources();
+            }
+            target.closest('[data-story-menu]')?.classList.add('hidden');
+            return;
+          }
+
+          const coverageBtn = target.closest('[data-full-coverage]');
+          if (coverageBtn) {
+            e.preventDefault();
+            const raw = coverageBtn.getAttribute('data-full-coverage');
+            if (raw && window.__openFullCoverage) {
+              window.__openFullCoverage(JSON.parse(raw));
+            }
+            return;
+          }
+
+          // Close open menus on outside click
+          if (!target.closest('[data-story-menu]')) {
+            document.querySelectorAll('[data-story-menu]').forEach((m) => m.classList.add('hidden'));
+          }
+        });
+
+        // Live client-side search filter + dropdown
+        const searchInput = document.getElementById('gn-search-input');
+        const clearSearchBtn = document.getElementById('gn-search-clear');
+        const searchBanner = document.getElementById('gn-search-banner');
+        const searchBannerText = document.getElementById('gn-search-banner-text');
+
+        const filterStoriesByQuery = (rawQuery) => {
+          const q = rawQuery.trim().toLowerCase();
+          const cards = document.querySelectorAll('[data-searchable-story]');
+          let visibleCount = 0;
+
+          cards.forEach((card) => {
+            const haystack = (card.getAttribute('data-search-text') || '').toLowerCase();
+            if (!q || haystack.includes(q)) {
+              card.classList.remove('gn-search-hidden');
+              card.style.display = '';
+              visibleCount++;
+            } else {
+              card.classList.add('gn-search-hidden');
+              card.style.display = 'none';
+            }
+          });
+
+          if (clearSearchBtn) {
+            clearSearchBtn.classList.toggle('hidden', q.length === 0);
+          }
+          if (searchBanner && searchBannerText) {
+            if (q.length > 0) {
+              searchBanner.classList.remove('hidden');
+              searchBannerText.textContent = `Showing ${visibleCount} curated result${visibleCount === 1 ? '' : 's'} for "${rawQuery.trim()}"`;
+            } else {
+              searchBanner.classList.add('hidden');
+            }
+          }
+        };
+
+        searchInput?.addEventListener('input', (e) => {
+          filterStoriesByQuery(e.target.value);
+        });
+        clearSearchBtn?.addEventListener('click', () => {
+          if (searchInput) {
+            searchInput.value = '';
+            filterStoriesByQuery('');
+            searchInput.focus();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SourceBadge from '../components/SourceBadge.astro';
+import { getPublishedStories, getEnabledSources } from '../lib/stories';
+import { formatRelativeTime } from '../lib/url';
+
+const [stories, sources] = await Promise.all([getPublishedStories(), getEnabledSources()]);
+
+const showcasePanels = sources
+  .map((src) => ({
+    source: src.data,
+    items: stories.filter((s) => s.data.source === src.data.name).slice(0, 3),
+  }))
+  .filter((panel) => panel.items.length > 0);
+---
+
+<Layout title="News Showcase — Cycling News" activeTab="showcase">
+  <div class="max-w-[1280px] mx-auto px-3 sm:px-6 pt-6 pb-10">
+    <div class="mb-6">
+      <h1 class="text-[26px] font-normal text-[var(--gn-text)]">News Showcase</h1>
+      <p class="text-sm text-[var(--gn-text-muted)]">
+        Publisher-grouped story panels highlighting top dispatches from independent cycling newsrooms.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {showcasePanels.map((panel) => (
+        <article class="gn-card overflow-hidden border border-[var(--gn-border)] flex flex-col">
+          <div class="px-5 py-3.5 text-white flex items-center justify-between" style={`background:${panel.source.logoColor}`}>
+            <span class="font-semibold text-base tracking-tight">{panel.source.name}</span>
+            <span class="text-[11px] uppercase tracking-wider opacity-90">{panel.source.domain}</span>
+          </div>
+
+          <div class="p-5 flex-1 divide-y divide-[var(--gn-divider)]">
+            {panel.items.map((item) => (
+              <div class="py-3 first:pt-0 last:pb-0">
+                <a
+                  href={item.data.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[15px] font-medium text-[var(--gn-text)] hover:underline leading-snug block"
+                >
+                  {item.data.title}
+                </a>
+                <p class="mt-1 text-xs text-[var(--gn-text-muted)] gn-line-clamp-2">
+                  {item.data.summary}
+                </p>
+                <div class="mt-1.5 flex items-center justify-between text-[11px] text-[var(--gn-text-muted)]">
+                  <span>{formatRelativeTime(item.data.publishedAt)}</span>
+                  <SourceBadge
+                    source={item.data.source}
+                    sourceDomain={item.data.sourceDomain}
+                    sourceColor={item.data.sourceColor}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>

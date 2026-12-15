@@ -1,0 +1,188 @@
+backend:
+  name: github
+  repo: abhishakedahal/cycling-news-curator
+  branch: main
+
+# WordPress-like Draft -> In Review -> Ready workflow via GitHub Pull Requests:
+publish_mode: editorial_workflow
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: "stories"
+    label: "Curated Stories"
+    label_singular: "Story"
+    folder: "src/content/stories"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} — [{{status}}] ({{source}})"
+    sortable_fields:
+      fields: ["publishedAt", "status", "source", "topic", "title"]
+      default:
+        field: "publishedAt"
+        direction: "Descending"
+    view_filters:
+      - label: "Pending Review (AI / RSS)"
+        field: "status"
+        pattern: "pending_review"
+      - label: "Drafts"
+        field: "status"
+        pattern: "draft"
+      - label: "Published Live"
+        field: "status"
+        pattern: "published"
+      - label: "Muse Agent Curated"
+        field: "curatedBy"
+        pattern: "muse-agent"
+    fields:
+      - label: "Publish Status"
+        name: "status"
+        widget: "select"
+        options:
+          - { label: "Pending Review (Hold from public site)", value: "pending_review" }
+          - { label: "Draft", value: "draft" }
+          - { label: "Published (Live on site)", value: "published" }
+          - { label: "Archived", value: "archived" }
+        default: "pending_review"
+      - label: "Curated By"
+        name: "curatedBy"
+        widget: "select"
+        options:
+          - { label: "Human Editor", value: "human" }
+          - { label: "Muse AI Agent", value: "muse-agent" }
+          - { label: "RSS Bot", value: "rss-bot" }
+        default: "human"
+      - label: "Headline"
+        name: "title"
+        widget: "string"
+      - label: "Original Article URL"
+        name: "url"
+        widget: "string"
+      - label: "Publisher Name"
+        name: "source"
+        widget: "string"
+      - label: "Publisher Domain (for favicon)"
+        name: "sourceDomain"
+        widget: "string"
+        hint: "e.g., cyclingnews.com, escapecollective.com"
+      - label: "Publisher Badge Color"
+        name: "sourceColor"
+        widget: "string"
+        required: false
+        default: "#1a73e8"
+      - label: "Cover Image URL or Upload"
+        name: "image"
+        widget: "image"
+        required: false
+      - label: "Curator Summary (1-2 sentences)"
+        name: "summary"
+        widget: "text"
+      - label: "Topic"
+        name: "topic"
+        widget: "select"
+        options:
+          - { label: "Pro Racing", value: "pro-racing" }
+          - { label: "Grand Tours", value: "grand-tours" }
+          - { label: "Spring Classics", value: "classics" }
+          - { label: "Gear & Tech", value: "gear-tech" }
+          - { label: "Gravel & MTB", value: "gravel-mtb" }
+          - { label: "Training & Nutrition", value: "training" }
+          - { label: "Women's Pro", value: "womens-pro" }
+          - { label: "Local & Advocacy", value: "local-advocacy" }
+      - label: "Homepage Section Placement"
+        name: "section"
+        widget: "select"
+        options:
+          - { label: "Top Stories (Hero Cluster)", value: "top-stories" }
+          - { label: "Picks for You (Right Rail)", value: "picks-for-you" }
+          - { label: "Local Cycling News", value: "local" }
+          - { label: "News Showcase", value: "showcase" }
+          - { label: "Standard Topic Feed", value: "standard" }
+        default: "standard"
+      - label: "Published Date"
+        name: "publishedAt"
+        widget: "datetime"
+      - label: "Cluster ID (Optional)"
+        name: "clusterId"
+        widget: "string"
+        required: false
+      - label: "Cluster Title (Optional)"
+        name: "clusterTitle"
+        widget: "string"
+        required: false
+      - label: "Lead Story in Cluster?"
+        name: "isLead"
+        widget: "boolean"
+        default: false
+        required: false
+      - label: "Related Coverage (Multi-Outlet Links)"
+        name: "relatedCoverage"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "Article Title", name: "title", widget: "string" }
+          - { label: "Article URL", name: "url", widget: "string" }
+          - { label: "Publisher", name: "source", widget: "string" }
+          - { label: "Publisher Domain", name: "sourceDomain", widget: "string", required: false }
+          - { label: "Published At", name: "publishedAt", widget: "datetime", required: false }
+      - label: "Location Tag (for Local News)"
+        name: "location"
+        widget: "string"
+        required: false
+      - label: "Fact Check Block (Optional)"
+        name: "factCheck"
+        widget: "object"
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Claim", name: "claim", widget: "string", required: false }
+          - { label: "Rating", name: "rating", widget: "string", required: false }
+          - { label: "Checker", name: "checker", widget: "string", required: false }
+      - label: "Internal Curator Notes (Private)"
+        name: "curatorNotes"
+        widget: "text"
+        required: false
+      - label: "Tags"
+        name: "tags"
+        widget: "list"
+        required: false
+      - label: "Editorial Context / Notes"
+        name: "body"
+        widget: "markdown"
+        required: false
+
+  - name: "sources"
+    label: "RSS Sources"
+    label_singular: "Source"
+    folder: "src/content/sources"
+    extension: "json"
+    format: "json"
+    create: true
+    slug: "{{slug}}"
+    summary: "{{name}} ({{domain}}) — Enabled: {{enabled}}"
+    fields:
+      - { label: "Publication Name", name: "name", widget: "string" }
+      - { label: "Domain", name: "domain", widget: "string" }
+      - { label: "RSS Feed URL", name: "rssUrl", widget: "string" }
+      - label: "Default Topic", name: "defaultTopic", widget: "select", options: ["pro-racing", "grand-tours", "classics", "gear-tech", "gravel-mtb", "training", "womens-pro", "local-advocacy"] }
+      - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+      - { label: "Trust Tier", name: "trustTier", widget: "select", options: ["primary", "secondary"], default: "primary" }
+      - { label: "Brand Color (Hex)", name: "logoColor", widget: "string", default: "#1a73e8" }
+
+  - name: "settings"
+    label: "Site Settings"
+    files:
+      - label: "Global Briefing & Branding"
+        name: "site"
+        file: "src/content/settings/site.json"
+        fields:
+          - { label: "Site Title", name: "siteTitle", widget: "string" }
+          - { label: "Brand Prefix (Blue)", name: "brandPrefix", widget: "string" }
+          - { label: "Brand Suffix", name: "brandSuffix", widget: "string" }
+          - { label: "Local Region Label", name: "localRegion", widget: "string" }
+          - { label: "Weather Location", name: "weatherLabel", widget: "string" }
+          - { label: "Weather Temp", name: "weatherTemp", widget: "string" }
+          - { label: "Weather Summary", name: "weatherSummary", widget: "string" }
+          - { label: "Featured Topic Title", name: "featuredTopicTitle", widget: "string" }
+          - { label: "Footer Attribution Banner", name: "curatorBannerText", widget: "string", required: false }

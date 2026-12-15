@@ -1,0 +1,35 @@
+---
+import { getFaviconUrl } from '../lib/url';
+
+interface Props {
+  source: string;
+  sourceDomain: string;
+  sourceColor?: string;
+  size?: 'sm' | 'md';
+}
+
+const { source, sourceDomain, sourceColor = '#1a73e8', size = 'sm' } = Astro.props;
+const initial = source.slice(0, 1).toUpperCase();
+const favicon = getFaviconUrl(sourceDomain);
+const boxClass = size === 'md' ? 'w-5 h-5 text-[10px]' : 'w-4 h-4 text-[9px]';
+---
+
+<span class="inline-flex items-center gap-1.5 min-w-0">
+  <span
+    class:list={[
+      'relative inline-flex items-center justify-center rounded-sm overflow-hidden shrink-0 font-bold text-white',
+      boxClass,
+    ]}
+    style={`background:${sourceColor}`}
+  >
+    <img
+      src={favicon}
+      alt=""
+      loading="lazy"
+      class="w-full h-full object-cover bg-white"
+      onerror="this.style.display='none'"
+    />
+    <span class="pointer-events-none select-none">{initial}</span>
+  </span>
+  <span class="text-xs font-medium text-[var(--gn-text-secondary)] truncate">{source}</span>
+</span>

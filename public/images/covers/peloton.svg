@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2942"/>
+      <stop offset="100%" stop-color="#1a73e8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g1)"/>
+  <path d="M0 340 L190 210 L350 290 L560 150 L800 280 L800 450 L0 450 Z" fill="#0b1e31" opacity="0.55"/>
+  <path d="M0 375 Q220 310 420 360 T800 320 L800 450 L0 450 Z" fill="#081523" opacity="0.7"/>
+  <circle cx="310" cy="310" r="46" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+  <circle cx="485" cy="310" r="46" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+  <path d="M310 310 L385 245 L455 245 L485 310 M385 245 L410 310 L310 310 M455 245 L435 215 L470 215" stroke="#8ab4f8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="44" y="40" width="144" height="30" rx="15" fill="#ffffff" fill-opacity="0.16"/>
+  <text x="64" y="60" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="600">PRO PELOTON</text>
+</svg>

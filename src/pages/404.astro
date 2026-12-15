@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { withBase } from '../lib/url';
+---
+
+<Layout title="Page not found — Cycling News" activeTab="home">
+  <div class="max-w-xl mx-auto px-4 py-20 text-center">
+    <h1 class="text-3xl font-medium text-[var(--gn-text)]">404 — Page not found</h1>
+    <p class="mt-2 text-sm text-[var(--gn-text-muted)]">
+      That cycling beat or curated view doesn’t exist on this site.
+    </p>
+    <a
+      href={withBase('/')}
+      class="inline-flex items-center mt-6 px-5 py-2.5 rounded-full bg-[#1a73e8] text-white text-sm font-medium hover:bg-[#1557b0]"
+    >
+      Back to Your briefing
+    </a>
+  </div>
+</Layout>

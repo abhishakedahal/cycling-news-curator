@@ -1,0 +1,190 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SourceBadge from '../components/SourceBadge.astro';
+import { getAllStoriesForAdmin, getEnabledSources } from '../lib/stories';
+import { formatRelativeTime, withBase } from '../lib/url';
+
+const [allStories, sources] = await Promise.all([
+  getAllStoriesForAdmin(),
+  getEnabledSources(),
+]);
+
+const counts = {
+  all: allStories.length,
+  pending_review: allStories.filter((s) => s.data.status === 'pending_review').length,
+  draft: allStories.filter((s) => s.data.status === 'draft').length,
+  published: allStories.filter((s) => s.data.status === 'published').length,
+  archived: allStories.filter((s) => s.data.status === 'archived').length,
+};
+
+const statusBadgeStyles: Record<string, string> = {
+  published: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  pending_review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+  draft: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  archived: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
+};
+---
+
+<Layout title="Editorial Queue — Cycling News" activeTab="editorial">
+  <div class="max-w-[1280px] mx-auto px-3 sm:px-6 pt-6 pb-12 space-y-6">
+    <!-- Top Editorial Overview Bar -->
+    <div class="gn-card p-6 border border-[var(--gn-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--gn-accent-text)]">
+          WordPress-Style Publishing Control
+        </span>
+        <h1 class="text-[26px] font-normal text-[var(--gn-text)] mt-0.5">
+          Editorial Queue &amp; AI Curation Review
+        </h1>
+        <p class="text-sm text-[var(--gn-text-muted)] mt-1 max-w-2xl">
+          Stories curated by <strong>Muse Agent</strong> or RSS scripts enter as <code class="px-1.5 py-0.5 rounded bg-[var(--gn-chip-bg)] text-xs">pending_review</code> or <code class="px-1.5 py-0.5 rounded bg-[var(--gn-chip-bg)] text-xs">draft</code> and stay hidden from readers until you approve &amp; publish them in <strong>Sveltia Admin CMS</strong>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <a
+          href={withBase('/admin/')}
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1a73e8] text-white text-sm font-medium hover:bg-[#1557b0] transition"
+        >
+          Open Sveltia Admin CMS →
+        </a>
+      </div>
+    </div>
+
+    <!-- Status Summary Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <button type="button" data-status-filter="all" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-[var(--gn-accent)]">
+        <p class="text-xs text-[var(--gn-text-muted)]">All Entries</p>
+        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.all}</p>
+      </button>
+      <button type="button" data-status-filter="pending_review" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-amber-500">
+        <p class="text-xs text-amber-600 dark:text-amber-400 font-medium">Pending Review</p>
+        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.pending_review}</p>
+      </button>
+      <button type="button" data-status-filter="draft" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-slate-400">
+        <p class="text-xs text-[var(--gn-text-muted)]">Drafts</p>
+        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.draft}</p>
+      </button>
+      <button type="button" data-status-filter="published" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-emerald-500">
+        <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Published Live</p>
+        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.published}</p>
+      </button>
+      <button type="button" data-status-filter="archived" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-rose-400">
+        <p class="text-xs text-[var(--gn-text-muted)]">Archived</p>
+        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.archived}</p>
+      </button>
+    </div>
+
+    <!-- Posts Table (WordPress-like All Posts view) -->
+    <section class="gn-card border border-[var(--gn-border)] overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--gn-divider)] flex items-center justify-between">
+        <h2 class="text-base font-medium text-[var(--gn-text)]">Curated Stories Repository</h2>
+        <span class="text-xs text-[var(--gn-text-muted)]">Click any status card above to filter</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-[var(--gn-surface-subtle)] text-xs text-[var(--gn-text-muted)] uppercase border-b border-[var(--gn-divider)]">
+            <tr>
+              <th class="px-5 py-3 font-medium">Headline &amp; Curator Notes</th>
+              <th class="px-4 py-3 font-medium">Source</th>
+              <th class="px-4 py-3 font-medium">Topic / Section</th>
+              <th class="px-4 py-3 font-medium">Curated By</th>
+              <th class="px-4 py-3 font-medium">Status</th>
+              <th class="px-4 py-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--gn-divider)]">
+            {allStories.map((story) => (
+              <tr data-editorial-row data-status={story.data.status} class="hover:bg-[var(--gn-surface-hover)]/60">
+                <td class="px-5 py-3.5 max-w-md">
+                  <a
+                    href={story.data.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-medium text-[var(--gn-text)] hover:underline block"
+                  >
+                    {story.data.title}
+                  </a>
+                  {story.data.curatorNotes && (
+                    <p class="text-xs text-[var(--gn-text-muted)] mt-1">Note: {story.data.curatorNotes}</p>
+                  )}
+                  <p class="text-[11px] text-[var(--gn-text-muted)] mt-0.5">
+                    File: <code>src/content/stories/{story.id}.md</code> · {formatRelativeTime(story.data.publishedAt)}
+                  </p>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap">
+                  <SourceBadge
+                    source={story.data.source}
+                    sourceDomain={story.data.sourceDomain}
+                    sourceColor={story.data.sourceColor}
+                  />
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-xs text-[var(--gn-text-secondary)]">
+                  <div>{story.data.topic}</div>
+                  <div class="text-[11px] text-[var(--gn-text-muted)]">{story.data.section}</div>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-xs">
+                  <span class="px-2 py-0.5 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)]">
+                    {story.data.curatedBy}
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-xs">
+                  <span class={`px-2.5 py-0.5 rounded-full font-medium ${statusBadgeStyles[story.data.status] || ''}`}>
+                    {story.data.status.replace('_', ' ')}
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-right text-xs">
+                  <a
+                    href={withBase(`/admin/#/collections/stories/entries/${story.id}`)}
+                    class="text-[var(--gn-accent-text)] font-medium hover:underline"
+                  >
+                    Edit in CMS →
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Monitored RSS Sources -->
+    <section class="gn-card p-5 border border-[var(--gn-border)]">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-medium text-[var(--gn-text)]">Active RSS Feeds for Muse &amp; Curators</h2>
+        <a href={withBase('/admin/#/collections/sources')} class="text-xs text-[var(--gn-accent-text)] font-medium hover:underline">
+          Manage feeds in CMS →
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        {sources.map((src) => (
+          <div class="p-3 rounded-xl border border-[var(--gn-border)] flex flex-col gap-1">
+            <SourceBadge
+              source={src.data.name}
+              sourceDomain={src.data.domain}
+              sourceColor={src.data.logoColor}
+            />
+            <span class="text-[var(--gn-text-muted)] truncate">{src.data.rssUrl}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('[data-status-filter]');
+      const rows = document.querySelectorAll('[data-editorial-row]');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetStatus = btn.getAttribute('data-status-filter');
+          rows.forEach((row) => {
+            const st = row.getAttribute('data-status');
+            row.style.display = targetStatus === 'all' || st === targetStatus ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</Layout>

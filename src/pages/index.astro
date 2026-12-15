@@ -1,0 +1,296 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopStoryCluster from '../components/TopStoryCluster.astro';
+import StoryRow from '../components/StoryRow.astro';
+import SourceBadge from '../components/SourceBadge.astro';
+import { getPublishedStories, getEnabledSources, getSiteSettings } from '../lib/stories';
+import { TOPICS } from '../lib/topics';
+import { withBase } from '../lib/url';
+
+const [stories, sources, settings] = await Promise.all([
+  getPublishedStories(),
+  getEnabledSources(),
+  getSiteSettings(),
+]);
+
+const topStoriesAll = stories.filter((s) => s.data.section === 'top-stories');
+const leadClusters = topStoriesAll.slice(0, 2);
+const moreTopStories = topStoriesAll.slice(2);
+
+const picksForYou = stories.filter((s) => s.data.section === 'picks-for-you').slice(0, 4);
+const localStories = stories.filter(
+  (s) => s.data.section === 'local' || s.data.topic === 'local-advocacy'
+).slice(0, 4);
+const factChecks = stories.filter((s) => Boolean(s.data.factCheck)).slice(0, 3);
+
+// Topic bento cards (first 6 topics that have stories, falling back gracefully)
+const topicBuckets = TOPICS.map((topic) => ({
+  topic,
+  items: stories.filter((s) => s.data.topic === topic.slug).slice(0, 3),
+})).filter((b) => b.items.length > 0);
+
+const todayFormatted = new Date().toLocaleDateString('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<Layout title={`${settings.siteTitle} — Curated Cycling News`} activeTab="home">
+  <div class="max-w-[1280px] mx-auto px-3 sm:px-6 pt-5 pb-8">
+    <!-- Briefing Header + Weather/Conditions Widget (Google News signature top bar) -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+      <div>
+        <h1 class="text-[28px] font-normal tracking-tight text-[var(--gn-text)] leading-tight">
+          Your briefing
+        </h1>
+        <p class="text-[13px] text-[var(--gn-text-muted)] mt-0.5">{todayFormatted}</p>
+      </div>
+
+      <div class="inline-flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-[var(--gn-surface)] border border-[var(--gn-border)] self-start sm:self-auto">
+        <div class="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-500 shrink-0">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 17a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM4.22 5.64a1 1 0 0 1 1.42-1.42l1.41 1.42a1 1 0 1 1-1.41 1.41L4.22 5.64Zm12.73 12.72a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 1 1-1.42 1.42l-1.41-1.42ZM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm17 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1ZM5.64 19.78a1 1 0 0 1-1.42-1.42l1.42-1.41a1 1 0 1 1 1.41 1.41l-1.41 1.42ZM18.36 7.05a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41Z" />
+          </svg>
+        </div>
+        <div class="text-xs leading-snug">
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-[var(--gn-text)]">{settings.weatherLabel}</span>
+            <span class="text-base font-medium text-[var(--gn-text)]">{settings.weatherTemp}</span>
+          </div>
+          <p class="text-[var(--gn-text-muted)]">{settings.weatherSummary}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Asymmetric 2-Column Google News Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
+      <!-- Left Main Column -->
+      <div class="space-y-6">
+        <!-- Top Stories Card -->
+        <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-[var(--gn-divider)]">
+            <a
+              href={withBase('/topic/pro-racing/')}
+              class="inline-flex items-center gap-1 text-[20px] font-normal text-[var(--gn-accent-text)] hover:underline"
+            >
+              <span>Top stories</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+              </svg>
+            </a>
+            <span class="text-xs text-[var(--gn-text-muted)]">Multi-source clusters</span>
+          </div>
+
+          <div class="divide-y divide-[var(--gn-divider)]">
+            {leadClusters.map((story, idx) => (
+              <TopStoryCluster story={story} index={idx} />
+            ))}
+          </div>
+
+          {moreTopStories.length > 0 && (
+            <div class="mt-4 pt-3 border-t border-[var(--gn-divider)]">
+              {moreTopStories.map((story, idx) => (
+                <StoryRow story={story} menuId={`top-row-${idx}`} showSummary={true} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <!-- Local Cycling News Card -->
+        <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-[var(--gn-divider)]">
+            <a
+              href={withBase('/topic/local-advocacy/')}
+              class="inline-flex items-center gap-1 text-[20px] font-normal text-[#007b83] dark:text-teal-400 hover:underline"
+            >
+              <span>Local cycling news</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+              </svg>
+            </a>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)]">
+              {settings.localRegion}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 divide-y md:divide-y-0 divide-[var(--gn-divider)]">
+            {localStories.map((story, idx) => (
+              <StoryRow story={story} menuId={`local-row-${idx}`} compact={false} />
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar Column (340px) -->
+      <aside class="space-y-6">
+        <!-- Picks for you -->
+        <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+          <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[var(--gn-divider)]">
+            <a
+              href={withBase('/for-you/')}
+              class="inline-flex items-center gap-1 text-[18px] font-normal text-[#8430ce] dark:text-purple-400 hover:underline"
+            >
+              <span>Picks for you</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+
+          <div>
+            {picksForYou.map((story, idx) => (
+              <StoryRow story={story} menuId={`picks-row-${idx}`} compact={true} />
+            ))}
+          </div>
+        </section>
+
+        <!-- Fact Check Module (Authentic Google News right rail) -->
+        {factChecks.length > 0 && (
+          <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+            <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[var(--gn-divider)]">
+              <h2 class="text-[18px] font-normal text-[var(--gn-text)]">Fact check</h2>
+              <span class="text-[11px] text-[var(--gn-text-muted)]">Tech &amp; Science</span>
+            </div>
+
+            <div class="space-y-4">
+              {factChecks.map((story) => (
+                <a
+                  href={story.data.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="block group pb-3.5 border-b border-[var(--gn-divider)] last:border-b-0 last:pb-0"
+                >
+                  <p class="text-[11px] font-medium uppercase tracking-wide text-[var(--gn-text-muted)]">
+                    Claim · {story.data.factCheck?.checker}
+                  </p>
+                  <p class="mt-1 text-[13px] font-medium text-[var(--gn-text)] group-hover:underline">
+                    “{story.data.factCheck?.claim}”
+                  </p>
+                  <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--gn-chip-bg)] text-[var(--gn-accent-text)]">
+                    <span>Rating: {story.data.factCheck?.rating}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Curated Publications Directory -->
+        <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+          <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[var(--gn-divider)]">
+            <h2 class="text-[18px] font-normal text-[var(--gn-text)]">Curated sources</h2>
+            <a href={withBase('/following/')} class="text-xs font-medium text-[var(--gn-accent-text)] hover:underline">
+              Manage
+            </a>
+          </div>
+          <div class="space-y-2.5">
+            {sources.map((src) => (
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <SourceBadge
+                  source={src.data.name}
+                  sourceDomain={src.data.domain}
+                  sourceColor={src.data.logoColor}
+                />
+                <button
+                  type="button"
+                  data-follow-source={src.data.name}
+                  class="px-2.5 py-1 rounded-full border border-[var(--gn-border)] text-[11px] font-medium text-[var(--gn-text-secondary)] hover:bg-[var(--gn-accent-soft)] hover:text-[var(--gn-accent-text)] transition cursor-pointer"
+                >
+                  Follow
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Google News "Your topics" Multi-Column Bento Grid -->
+    <section class="mt-8">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-[22px] font-normal text-[var(--gn-text)]">Your topics</h2>
+          <p class="text-xs text-[var(--gn-text-muted)]">Explore curated cycling coverage by beat</p>
+        </div>
+        <a
+          href={withBase('/following/')}
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--gn-surface)] border border-[var(--gn-border)] text-xs font-medium text-[var(--gn-accent-text)] hover:bg-[var(--gn-surface-hover)] transition"
+        >
+          Customize topics
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {topicBuckets.slice(0, 6).map(({ topic, items }) => (
+          <div class="gn-card p-5 border border-[var(--gn-border)]/60 flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-2 border-b border-[var(--gn-divider)]">
+              <a
+                href={withBase(`/topic/${topic.slug}/`)}
+                class="inline-flex items-center gap-1 text-[17px] font-medium hover:underline"
+                style={`color:${topic.accent}`}
+              >
+                <span>{topic.label}</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+            <div class="flex-1">
+              {items.map((story, idx) => (
+                <StoryRow
+                  story={story}
+                  menuId={`topic-${topic.slug}-${idx}`}
+                  compact={true}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const getFollowed = () => {
+        try {
+          return new Set(JSON.parse(localStorage.getItem('gn-followed-sources') || '[]'));
+        } catch {
+          return new Set();
+        }
+      };
+      const saveFollowed = (set) => {
+        try {
+          localStorage.setItem('gn-followed-sources', JSON.stringify([...set]));
+        } catch {}
+      };
+
+      const syncFollowButtons = () => {
+        const followed = getFollowed();
+        document.querySelectorAll('[data-follow-source]').forEach((btn) => {
+          const name = btn.getAttribute('data-follow-source');
+          const active = name && followed.has(name);
+          btn.textContent = active ? 'Following ✓' : 'Follow';
+          btn.classList.toggle('bg-[var(--gn-accent-soft)]', Boolean(active));
+          btn.classList.toggle('text-[var(--gn-accent-text)]', Boolean(active));
+        });
+      };
+      syncFollowButtons();
+
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const btn = target.closest('[data-follow-source]');
+        if (!btn) return;
+        const name = btn.getAttribute('data-follow-source');
+        if (!name) return;
+        const followed = getFollowed();
+        if (followed.has(name)) followed.delete(name);
+        else followed.add(name);
+        saveFollowed(followed);
+        syncFollowButtons();
+      });
+    })();
+  </script>
+</Layout>

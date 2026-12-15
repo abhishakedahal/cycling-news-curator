@@ -1,0 +1,42 @@
+name: Curate Cycling RSS Feeds (Pending Review PR)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Runs daily at 06:00 UTC — adjust or disable as needed
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  curate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch cycling RSS feeds as pending_review drafts
+        run: node scripts/curate-feeds.mjs --write-pending --limit=3
+
+      - name: Open Pull Request for editorial review
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(curation): queue new cycling stories for review"
+          title: "Curated Cycling News Queue (Pending Review)"
+          body: |
+            Automated RSS scan created new `status: pending_review` story files in `src/content/stories/`.
+            - Nothing is published to the live site until `status` is changed to `published` and this PR is merged.
+            - Review and edit entries directly in Sveltia CMS (`/admin/`) or in this Pull Request.
+          branch: curation/rss-queue
+          delete-branch: true

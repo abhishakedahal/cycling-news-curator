@@ -1,0 +1,9 @@
+{
+  "name": "Cyclingnews",
+  "domain": "cyclingnews.com",
+  "rssUrl": "https://www.cyclingnews.com/feeds/all",
+  "defaultTopic": "pro-racing",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#d93025"
+}

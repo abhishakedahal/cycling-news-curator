@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --gn-bg: #f6f8fc;
+    --gn-surface: #ffffff;
+    --gn-surface-hover: #f1f3f4;
+    --gn-surface-subtle: #f8f9fa;
+    --gn-border: #e0e3e7;
+    --gn-divider: #e8eaed;
+    --gn-text: #1f1f1f;
+    --gn-text-secondary: #444746;
+    --gn-text-muted: #5f6368;
+    --gn-accent: #1a73e8;
+    --gn-accent-soft: #e8f0fe;
+    --gn-accent-text: #1967d2;
+    --gn-pill-bg: #ffffff;
+    --gn-chip-bg: #edf2fa;
+  }
+
+  .dark {
+    --gn-bg: #1f1f1f;
+    --gn-surface: #28292a;
+    --gn-surface-hover: #333537;
+    --gn-surface-subtle: #202124;
+    --gn-border: #3c4043;
+    --gn-divider: #3c4043;
+    --gn-text: #e3e3e3;
+    --gn-text-secondary: #c4c7c5;
+    --gn-text-muted: #9aa0a6;
+    --gn-accent: #8ab4f8;
+    --gn-accent-soft: #1e3a5f;
+    --gn-accent-text: #8ab4f8;
+    --gn-pill-bg: #2d2e30;
+    --gn-chip-bg: #303134;
+  }
+
+  html {
+    font-family: "Google Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--gn-bg);
+    color: var(--gn-text);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--gn-bg);
+    color: var(--gn-text);
+    margin: 0;
+  }
+}
+
+.gn-card {
+  background-color: var(--gn-surface);
+  border-radius: 16px;
+}
+
+.gn-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gn-line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Hide scrollbars on horizontal nav strips while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

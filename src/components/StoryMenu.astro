@@ -1,0 +1,69 @@
+---
+import { withBase } from '../lib/url';
+import { getTopicMeta } from '../lib/topics';
+
+interface Props {
+  menuId: string;
+  title: string;
+  url: string;
+  source: string;
+  sourceDomain: string;
+  topic: string;
+  publishedAt: string;
+}
+
+const { menuId, title, url, source, sourceDomain, topic, publishedAt } = Astro.props;
+const topicMeta = getTopicMeta(topic);
+const savePayload = JSON.stringify({ title, url, source, sourceDomain, topic, publishedAt });
+---
+
+<div class="relative inline-block shrink-0">
+  <button
+    type="button"
+    aria-label="More options"
+    data-menu-trigger={menuId}
+    class="p-1.5 rounded-full text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-hover)] hover:text-[var(--gn-text)] transition cursor-pointer"
+  >
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="12" cy="19" r="2" />
+    </svg>
+  </button>
+
+  <div
+    id={menuId}
+    data-story-menu
+    class="hidden absolute right-0 top-8 z-30 w-56 rounded-xl bg-[var(--gn-surface)] border border-[var(--gn-border)] shadow-lg py-1.5 text-xs text-[var(--gn-text)]"
+  >
+    <button
+      type="button"
+      data-save-story={savePayload}
+      class="w-full text-left px-3.5 py-2 hover:bg-[var(--gn-surface-hover)] transition cursor-pointer"
+    >
+      Save for later
+    </button>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="block px-3.5 py-2 hover:bg-[var(--gn-surface-hover)] transition"
+    >
+      Go to {source} ↗
+    </a>
+    <a
+      href={withBase(`/topic/${topic}/`)}
+      class="block px-3.5 py-2 hover:bg-[var(--gn-surface-hover)] transition"
+    >
+      More in {topicMeta.shortLabel}
+    </a>
+    <div class="my-1 border-t border-[var(--gn-divider)]"></div>
+    <button
+      type="button"
+      data-hide-source={source}
+      class="w-full text-left px-3.5 py-2 text-red-600 dark:text-red-400 hover:bg-[var(--gn-surface-hover)] transition cursor-pointer"
+    >
+      Hide stories from {source}
+    </button>
+  </div>
+</div>

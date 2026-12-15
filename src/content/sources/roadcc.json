@@ -1,0 +1,9 @@
+{
+  "name": "road.cc",
+  "domain": "road.cc",
+  "rssUrl": "https://road.cc/rss",
+  "defaultTopic": "local-advocacy",
+  "enabled": true,
+  "trustTier": "secondary",
+  "logoColor": "#007b83"
+}

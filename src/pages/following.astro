@@ -1,0 +1,203 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SourceBadge from '../components/SourceBadge.astro';
+import { getEnabledSources } from '../lib/stories';
+import { TOPICS } from '../lib/topics';
+
+const sources = await getEnabledSources();
+---
+
+<Layout title="Following — Cycling News" activeTab="following">
+  <div class="max-w-[1100px] mx-auto px-3 sm:px-6 pt-6 pb-10 space-y-6">
+    <div>
+      <h1 class="text-[26px] font-normal text-[var(--gn-text)]">Following &amp; Saved</h1>
+      <p class="text-sm text-[var(--gn-text-muted)]">
+        Manage your followed cycling topics, curated publications, hidden outlets, and saved stories.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Topics Follow Manager -->
+      <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+        <h2 class="text-lg font-medium text-[var(--gn-text)] mb-3">Topics</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {TOPICS.map((t) => (
+            <button
+              type="button"
+              data-toggle-topic={t.slug}
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[var(--gn-border)] text-left text-sm hover:bg-[var(--gn-surface-hover)] transition cursor-pointer"
+            >
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style={`background:${t.accent}`}></span>
+                <span>{t.label}</span>
+              </span>
+              <span data-topic-state class="text-xs text-[var(--gn-text-muted)]">Follow</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <!-- Publications Manager -->
+      <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+        <h2 class="text-lg font-medium text-[var(--gn-text)] mb-3">Cycling Publications</h2>
+        <div class="space-y-2.5">
+          {sources.map((src) => (
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[var(--gn-border)]">
+              <SourceBadge
+                source={src.data.name}
+                sourceDomain={src.data.domain}
+                sourceColor={src.data.logoColor}
+                size="md"
+              />
+              <button
+                type="button"
+                data-toggle-source={src.data.name}
+                class="px-3 py-1 rounded-full border border-[var(--gn-border)] text-xs font-medium hover:bg-[var(--gn-accent-soft)] cursor-pointer"
+              >
+                Follow
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <!-- Saved Stories -->
+    <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-medium text-[var(--gn-text)]">Saved stories</h2>
+        <button
+          id="gn-clear-saved"
+          type="button"
+          class="text-xs text-[var(--gn-text-muted)] hover:underline cursor-pointer"
+        >
+          Clear all
+        </button>
+      </div>
+      <div id="gn-saved-list" class="space-y-3 text-sm text-[var(--gn-text-muted)]">
+        No saved stories yet. Use the ⋮ menu on any story to save it here.
+      </div>
+    </section>
+
+    <!-- Hidden Sources -->
+    <section class="gn-card p-5 border border-[var(--gn-border)]/60">
+      <h2 class="text-lg font-medium text-[var(--gn-text)] mb-2">Hidden sources</h2>
+      <div id="gn-hidden-list" class="flex flex-wrap gap-2 text-xs text-[var(--gn-text-muted)]">
+        None hidden.
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const getSet = (k) => {
+        try {
+          return new Set(JSON.parse(localStorage.getItem(k) || '[]'));
+        } catch {
+          return new Set();
+        }
+      };
+      const putSet = (k, s) => localStorage.setItem(k, JSON.stringify([...s]));
+
+      const renderAll = () => {
+        const topics = getSet('gn-followed-topics');
+        document.querySelectorAll('[data-toggle-topic]').forEach((btn) => {
+          const slug = btn.getAttribute('data-toggle-topic');
+          const active = slug && topics.has(slug);
+          const label = btn.querySelector('[data-topic-state]');
+          if (label) label.textContent = active ? 'Following ✓' : 'Follow';
+          btn.classList.toggle('bg-[var(--gn-accent-soft)]', Boolean(active));
+        });
+
+        const sources = getSet('gn-followed-sources');
+        document.querySelectorAll('[data-toggle-source]').forEach((btn) => {
+          const name = btn.getAttribute('data-toggle-source');
+          const active = name && sources.has(name);
+          btn.textContent = active ? 'Following ✓' : 'Follow';
+          btn.classList.toggle('bg-[var(--gn-accent-soft)]', Boolean(active));
+        });
+
+        const saved = [...getSet('gn-saved-stories')];
+        const savedList = document.getElementById('gn-saved-list');
+        if (savedList) {
+          if (saved.length === 0) {
+            savedList.innerHTML = 'No saved stories yet. Use the ⋮ menu on any story to save it here.';
+          } else {
+            savedList.innerHTML = saved
+              .map(
+                (item) => `
+              <div class="flex items-center justify-between gap-4 p-3 rounded-xl border border-[var(--gn-border)]">
+                <div>
+                  <p class="text-xs text-[var(--gn-text-muted)]">${item.source}</p>
+                  <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--gn-text)] hover:underline">${item.title}</a>
+                </div>
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-[var(--gn-accent-text)] shrink-0">Read ↗</a>
+              </div>`
+              )
+              .join('');
+          }
+        }
+
+        const hidden = [...getSet('gn-hidden-sources')];
+        const hiddenList = document.getElementById('gn-hidden-list');
+        if (hiddenList) {
+          if (hidden.length === 0) {
+            hiddenList.textContent = 'None hidden.';
+          } else {
+            hiddenList.innerHTML = hidden
+              .map(
+                (src) => `
+              <button type="button" data-unhide-source="${src}" class="px-3 py-1 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text)] cursor-pointer">
+                ${src} · Unhide ×
+              </button>`
+              )
+              .join('');
+          }
+        }
+      };
+
+      renderAll();
+
+      document.addEventListener('click', (e) => {
+        const t = e.target;
+        if (!(t instanceof Element)) return;
+
+        const topicBtn = t.closest('[data-toggle-topic]');
+        if (topicBtn) {
+          const slug = topicBtn.getAttribute('data-toggle-topic');
+          const s = getSet('gn-followed-topics');
+          if (s.has(slug)) s.delete(slug);
+          else s.add(slug);
+          putSet('gn-followed-topics', s);
+          renderAll();
+          return;
+        }
+
+        const srcBtn = t.closest('[data-toggle-source]');
+        if (srcBtn) {
+          const name = srcBtn.getAttribute('data-toggle-source');
+          const s = getSet('gn-followed-sources');
+          if (s.has(name)) s.delete(name);
+          else s.add(name);
+          putSet('gn-followed-sources', s);
+          renderAll();
+          return;
+        }
+
+        const unhide = t.closest('[data-unhide-source]');
+        if (unhide) {
+          const name = unhide.getAttribute('data-unhide-source');
+          const s = getSet('gn-hidden-sources');
+          s.delete(name);
+          putSet('gn-hidden-sources', s);
+          renderAll();
+        }
+      });
+
+      document.getElementById('gn-clear-saved')?.addEventListener('click', () => {
+        localStorage.removeItem('gn-saved-stories');
+        renderAll();
+      });
+    })();
+  </script>
+</Layout>

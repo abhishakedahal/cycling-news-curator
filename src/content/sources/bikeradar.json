@@ -1,0 +1,9 @@
+{
+  "name": "BikeRadar",
+  "domain": "bikeradar.com",
+  "rssUrl": "https://www.bikeradar.com/feed",
+  "defaultTopic": "gear-tech",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#188038"
+}

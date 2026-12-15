@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TopStoryCluster from '../../components/TopStoryCluster.astro';
+import StoryRow from '../../components/StoryRow.astro';
+import { getPublishedStories } from '../../lib/stories';
+import { TOPICS, getTopicMeta } from '../../lib/topics';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return TOPICS.map((t) => ({ params: { slug: t.slug } }));
+}
+
+const { slug } = Astro.params;
+const topic = getTopicMeta(slug ?? 'pro-racing');
+const allStories = await getPublishedStories();
+const topicStories = allStories.filter((s) => s.data.topic === topic.slug);
+const leadStory = topicStories[0];
+const restStories = topicStories.slice(1);
+---
+
+<Layout title={`${topic.label} — Cycling News`} activeTab={topic.slug}>
+  <div class="max-w-[1100px] mx-auto px-3 sm:px-6 pt-6 pb-10">
+    <!-- Topic Header Banner (Google News style colored topic header) -->
+    <div class="gn-card p-6 border border-[var(--gn-border)]/60 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-full" style={`background:${topic.accent}`}></span>
+          <h1 class="text-[26px] font-normal text-[var(--gn-text)]">{topic.label}</h1>
+        </div>
+        <p class="text-sm text-[var(--gn-text-muted)] mt-1">{topic.description}</p>
+      </div>
+
+      <button
+        type="button"
+        data-follow-topic={topic.slug}
+        class="self-start sm:self-auto px-4 py-2 rounded-full border border-[var(--gn-border)] text-sm font-medium text-[var(--gn-text)] hover:bg-[var(--gn-accent-soft)] hover:text-[var(--gn-accent-text)] transition cursor-pointer"
+      >
+        + Follow topic
+      </button>
+    </div>
+
+    {topicStories.length === 0 ? (
+      <div class="gn-card p-10 text-center border border-[var(--gn-border)]/60">
+        <p class="text-base font-medium text-[var(--gn-text)]">No published stories in {topic.label} yet.</p>
+        <p class="text-sm text-[var(--gn-text-muted)] mt-1">
+          Check the <a href={withBase('/editorial/')} class="text-[var(--gn-accent-text)] underline">Editorial Queue</a> or add stories in <a href={withBase('/admin/')} class="text-[var(--gn-accent-text)] underline">Admin CMS</a>.
+        </p>
+      </div>
+    ) : (
+      <div class="gn-card p-5 border border-[var(--gn-border)]/60 space-y-4">
+        {leadStory && <TopStoryCluster story={leadStory} index={0} />}
+        {restStories.length > 0 && (
+          <div class="pt-3 border-t border-[var(--gn-divider)]">
+            {restStories.map((story, idx) => (
+              <StoryRow story={story} menuId={`topic-page-${idx}`} showSummary={true} />
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+
+  <script is:inline>
+    (() => {
+      const btn = document.querySelector('[data-follow-topic]');
+      if (!btn) return;
+      const slug = btn.getAttribute('data-follow-topic');
+      const getTopics = () => {
+        try {
+          return new Set(JSON.parse(localStorage.getItem('gn-followed-topics') || '[]'));
+        } catch {
+          return new Set();
+        }
+      };
+      const sync = () => {
+        const set = getTopics();
+        const active = slug && set.has(slug);
+        btn.textContent = active ? '✓ Following' : '+ Follow topic';
+        btn.classList.toggle('bg-[var(--gn-accent-soft)]', Boolean(active));
+        btn.classList.toggle('text-[var(--gn-accent-text)]', Boolean(active));
+      };
+      sync();
+      btn.addEventListener('click', () => {
+        if (!slug) return;
+        const set = getTopics();
+        if (set.has(slug)) set.delete(slug);
+        else set.add(slug);
+        localStorage.setItem('gn-followed-topics', JSON.stringify([...set]));
+        sync();
+      });
+    })();
+  </script>
+</Layout>

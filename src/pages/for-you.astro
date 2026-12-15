@@ -1,0 +1,103 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StoryRow from '../components/StoryRow.astro';
+import { getPublishedStories } from '../lib/stories';
+import { TOPICS } from '../lib/topics';
+import { withBase } from '../lib/url';
+
+const stories = await getPublishedStories();
+---
+
+<Layout title="For you — Cycling News" activeTab="for-you">
+  <div class="max-w-[1040px] mx-auto px-3 sm:px-6 pt-6 pb-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-[26px] font-normal text-[var(--gn-text)]">For you</h1>
+        <p class="text-sm text-[var(--gn-text-muted)]">
+          Tailored to the cycling topics and publications you follow in this browser.
+        </p>
+      </div>
+      <a
+        href={withBase('/following/')}
+        class="self-start px-3.5 py-1.5 rounded-full border border-[var(--gn-border)] bg-[var(--gn-surface)] text-xs font-medium text-[var(--gn-accent-text)] hover:bg-[var(--gn-surface-hover)]"
+      >
+        Tune interests →
+      </a>
+    </div>
+
+    <!-- Topic Quick Chips -->
+    <div class="flex flex-wrap gap-2 mb-5">
+      {TOPICS.map((t) => (
+        <button
+          type="button"
+          data-filter-chip={t.slug}
+          class="px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--gn-border)] bg-[var(--gn-surface)] text-[var(--gn-text-secondary)] hover:bg-[var(--gn-accent-soft)] hover:text-[var(--gn-accent-text)] transition cursor-pointer"
+        >
+          {t.shortLabel}
+        </button>
+      ))}
+    </div>
+
+    <div id="gn-foryou-list" class="gn-card p-5 border border-[var(--gn-border)]/60">
+      {stories.map((story, idx) => (
+        <div data-foryou-item data-topic={story.data.topic} data-source={story.data.source}>
+          <StoryRow story={story} menuId={`foryou-${idx}`} showSummary={true} />
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const chips = document.querySelectorAll('[data-filter-chip]');
+      const items = document.querySelectorAll('[data-foryou-item]');
+
+      const getSet = (k) => {
+        try {
+          return new Set(JSON.parse(localStorage.getItem(k) || '[]'));
+        } catch {
+          return new Set();
+        }
+      };
+
+      const applyPersonalization = () => {
+        const topics = getSet('gn-followed-topics');
+        const sources = getSet('gn-followed-sources');
+        const hasPrefs = topics.size > 0 || sources.size > 0;
+
+        chips.forEach((chip) => {
+          const slug = chip.getAttribute('data-filter-chip');
+          const active = slug && topics.has(slug);
+          chip.classList.toggle('bg-[var(--gn-accent-soft)]', Boolean(active));
+          chip.classList.toggle('text-[var(--gn-accent-text)]', Boolean(active));
+          chip.classList.toggle('border-transparent', Boolean(active));
+        });
+
+        items.forEach((el) => {
+          if (!hasPrefs) {
+            el.style.display = '';
+            return;
+          }
+          const t = el.getAttribute('data-topic');
+          const s = el.getAttribute('data-source');
+          const match = (t && topics.has(t)) || (s && sources.has(s));
+          el.style.display = match ? '' : 'none';
+        });
+      };
+
+      applyPersonalization();
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const slug = chip.getAttribute('data-filter-chip');
+          if (!slug) return;
+          const topics = getSet('gn-followed-topics');
+          if (topics.has(slug)) topics.delete(slug);
+          else topics.add(slug);
+          localStorage.setItem('gn-followed-topics', JSON.stringify([...topics]));
+          applyPersonalization();
+        });
+      });
+    })();
+  </script>
+</Layout>
