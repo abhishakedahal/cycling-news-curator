@@ -9,7 +9,7 @@ summary: "Side-by-side spindle stiffness and power-meter accuracy comparisons hi
 topic: "gear-tech"
 section: "picks-for-you"
 publishedAt: 2026-12-15T11:30:00Z
-status: "draft"
+status: "published"
 curatedBy: "muse-agent"
 curatorNotes: "Needs thumbnail verification and related coverage links before publishing."
 tags: ["Cranksets", "Power Meters", "Lab Test"]
