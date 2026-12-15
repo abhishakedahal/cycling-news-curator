@@ -95,7 +95,16 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
 
           <div class="divide-y divide-[var(--gn-divider)]">
             {leadClusters.map((story, idx) => (
-              <TopStoryCluster story={story} index={idx} />
+              <TopStoryCluster
+                story={story}
+                index={idx}
+                relatedStories={stories
+                  .filter(
+                    (s) =>
+                      s.id !== story.id && s.data.sourceDomain !== story.data.sourceDomain
+                  )
+                  .slice(idx * 3, idx * 3 + 3)}
+              />
             ))}
           </div>
 

@@ -48,7 +48,19 @@ const restStories = topicStories.slice(1);
       </div>
     ) : (
       <div class="gn-card p-5 border border-[var(--gn-border)]/60 space-y-4">
-        {leadStory && <TopStoryCluster story={leadStory} index={0} />}
+        {leadStory && (
+          <TopStoryCluster
+            story={leadStory}
+            index={0}
+            relatedStories={allStories
+              .filter(
+                (s) =>
+                  s.id !== leadStory.id &&
+                  s.data.sourceDomain !== leadStory.data.sourceDomain
+              )
+              .slice(0, 3)}
+          />
+        )}
         {restStories.length > 0 && (
           <div class="pt-3 border-t border-[var(--gn-divider)]">
             {restStories.map((story, idx) => (

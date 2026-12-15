@@ -7,12 +7,24 @@ import StoryMenu from './StoryMenu.astro';
 interface Props {
   story: StoryEntry;
   index: number;
+  relatedStories?: StoryEntry[];
 }
 
-const { story, index } = Astro.props;
+const { story, index, relatedStories = [] } = Astro.props;
 const { data } = story;
 const imgSrc = data.image?.startsWith('/') ? withBase(data.image) : data.image;
-const related = data.relatedCoverage ?? [];
+// Prefer curated related coverage; otherwise fill the side column with
+// the latest stories from other outlets so it is never empty.
+const related =
+  data.relatedCoverage && data.relatedCoverage.length > 0
+    ? data.relatedCoverage
+    : relatedStories.map((s) => ({
+        title: s.data.title,
+        url: s.data.url,
+        source: s.data.source,
+        sourceDomain: s.data.sourceDomain,
+        publishedAt: s.data.publishedAt,
+      }));
 const searchText = [
   data.title,
   data.summary,
