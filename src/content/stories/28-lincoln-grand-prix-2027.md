@@ -2,12 +2,12 @@
 status: published
 curatedBy: muse-agent
 title: 'Lincoln Grand Prix to become the University of Lincoln Grand Prix in 2027, with Rapha staying on'
-url: https://thebritishcontinental.co.uk/2026/12/14/lincoln-grand-prix-to-become-the-university-of-lincoln-grand-prix-in-2027-with-rapha-staying-on/
+url: https://thebritishcontinental.co.uk/2026/12/14/lincoln-grand-prix-university-of-lincoln-headline-sponsor-2027/
 source: The British Continental
 sourceDomain: thebritishcontinental.co.uk
 sourceColor: '#1a73e8'
 image: /images/covers/peloton.svg
-summary: 'One of Britain''s most iconic domestic races gets a new name for 2027, becoming the University of Lincoln Grand Prix with Rapha staying on as a partner.'
+summary: 'The University of Lincoln will be headline sponsor of the Lincoln Grand Prix in 2027, with Rapha, title sponsor since 2020, staying on as presenting sponsor. The 71st edition runs on Sunday 9 May.'
 topic: local-advocacy
 section: local
 isLead: false
