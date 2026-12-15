@@ -2,10 +2,10 @@
   "siteTitle": "Cycling News",
   "brandPrefix": "Cycling",
   "brandSuffix": "News",
-  "localRegion": "Girona & Boulder",
-  "weatherLabel": "Girona, ES",
-  "weatherTemp": "16°C",
-  "weatherSummary": "Clear · 11 km/h tailwind on Els Àngels",
+  "localRegion": "Your country",
+  "weatherLabel": "",
+  "weatherTemp": "16\u00b0C",
+  "weatherSummary": "Clear \u00b7 11 km/h tailwind on Els \u00c0ngels",
   "featuredTopicTitle": "Pro Peloton & Tech Briefing",
-  "curatorBannerText": "Curated multi-source cycling coverage — human-approved via Editorial Dashboard."
+  "curatorBannerText": "Curated multi-source cycling coverage \u2014 human-approved via Editorial Dashboard."
 }

@@ -12,6 +12,7 @@ topic: local-advocacy
 section: local
 isLead: false
 publishedAt: 2026-11-27T16:39:35Z
+location: United Kingdom
 curatorNotes: Selected by Muse on 15 Dec 2026 to populate the local-advocacy category with recent coverage.
 tags:
   - London

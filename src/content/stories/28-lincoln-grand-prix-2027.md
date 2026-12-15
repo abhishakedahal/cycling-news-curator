@@ -12,6 +12,7 @@ topic: local-advocacy
 section: local
 isLead: false
 publishedAt: 2026-12-14T10:58:56Z
+location: United Kingdom
 curatorNotes: Selected by Muse on 15 Dec 2026 to populate the local-advocacy category with recent coverage.
 tags:
   - Lincoln Grand Prix

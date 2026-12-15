@@ -20,7 +20,8 @@ const moreTopStories = topStoriesAll.slice(2);
 const picksForYou = spreadBySource(stories.filter((s) => s.data.section === 'picks-for-you')).slice(0, 4);
 const localStories = spreadBySource(
   stories.filter((s) => s.data.section === 'local' || s.data.topic === 'local-advocacy')
-).slice(0, 4);
+);
+const localCountries = [...new Set(localStories.map((s) => s.data.location).filter(Boolean))].sort();
 const factChecks = stories.filter((s) => Boolean(s.data.factCheck)).slice(0, 3);
 
 // Topic bento cards (first 6 topics that have stories, falling back gracefully)
@@ -129,16 +130,30 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
                 <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
               </svg>
             </a>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)]">
-              {settings.localRegion}
+            <span class="inline-flex items-center gap-2">
+              <span id="local-region-label" class="text-xs px-2.5 py-1 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)]">
+                Detecting country…
+              </span>
+              <select
+                id="local-country-select"
+                aria-label="Choose your country for local cycling news"
+                class="text-xs px-2 py-1 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)] border border-[var(--gn-border)] cursor-pointer"
+              >
+                {localCountries.map((country) => (
+                  <option value={country}>{country}</option>
+                ))}
+              </select>
             </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 divide-y md:divide-y-0 divide-[var(--gn-divider)]">
+          <div id="local-stories" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 divide-y md:divide-y-0 divide-[var(--gn-divider)]">
             {localStories.map((story, idx) => (
               <StoryRow story={story} menuId={`local-row-${idx}`} compact={false} />
             ))}
           </div>
+          <p id="local-empty" class="hidden text-[13px] text-[var(--gn-text-muted)] py-3">
+            No local stories for your country yet — showing the latest local coverage from elsewhere.
+          </p>
         </section>
       </div>
 
@@ -339,4 +354,42 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
     .news-ticker-track { animation: none; }
     }
   </style>
+
+  <script is:inline>
+    (() => {
+      const label = document.getElementById('local-region-label');
+      const select = document.getElementById('local-country-select');
+      const container = document.getElementById('local-stories');
+      const empty = document.getElementById('local-empty');
+      if (!label || !select || !container) return;
+      const rows = [...container.querySelectorAll('[data-story-location]')];
+      const countries = [...select.options].map((o) => o.value);
+
+      const apply = (country, note) => {
+        const matching = rows.filter((r) => r.dataset.storyLocation === country);
+        const show = (matching.length ? matching : rows).slice(0, 4);
+        rows.forEach((r) => { r.style.display = show.includes(r) ? '' : 'none'; });
+        if (empty) empty.classList.toggle('hidden', matching.length > 0);
+        label.textContent = country + (note ? ' · ' + note : '');
+        if (countries.includes(country)) select.value = country;
+      };
+
+      select.addEventListener('change', () => {
+        localStorage.setItem('gn-local-country', select.value);
+        apply(select.value, 'chosen by you');
+      });
+
+      const saved = localStorage.getItem('gn-local-country');
+      if (saved) { apply(saved, 'chosen by you'); return; }
+
+      // No permission prompt: country from IP address (country-level only).
+      fetch('https://ipwho.is/')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.country) apply(d.country, 'detected');
+          else apply('United Kingdom', 'default');
+        })
+        .catch(() => apply('United Kingdom', 'default'));
+    })();
+  </script>
 </Layout>

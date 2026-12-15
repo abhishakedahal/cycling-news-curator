@@ -21,6 +21,7 @@ const searchText = [data.title, data.summary, data.source, data.topic, ...(data.
   data-searchable-story
   data-search-text={searchText}
   data-story-source={data.source}
+  data-story-location={data.location ?? ''}
   class:list={[
     'flex items-start justify-between gap-3.5 py-3.5 border-t border-[var(--gn-divider)] first:border-t-0 first:pt-1',
   ]}
