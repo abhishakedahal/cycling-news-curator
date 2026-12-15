@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import FullCoverageModal from '../components/FullCoverageModal.astro';
 import { getSiteSettings } from '../lib/stories';
 import { withBase } from '../lib/url';
 
@@ -55,7 +54,6 @@ const {
       <slot />
     </main>
     <Footer settings={settings} />
-    <FullCoverageModal />
 
     <script is:inline>
       (() => {
@@ -169,14 +167,6 @@ const {
             target.closest('[data-story-menu]')?.classList.add('hidden');
             return;
           }
-
-          const coverageBtn = target.closest('[data-full-coverage]');
-          if (coverageBtn) {
-            e.preventDefault();
-            const raw = coverageBtn.getAttribute('data-full-coverage');
-            if (raw && window.__openFullCoverage) {
-              window.__openFullCoverage(JSON.parse(raw));
-            }
             return;
           }
 

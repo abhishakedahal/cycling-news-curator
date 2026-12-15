@@ -34,24 +34,6 @@ const searchText = [
   ...related.map((r) => `${r.title} ${r.source}`),
 ].join(' ');
 
-const clusterPayload = JSON.stringify({
-  clusterTitle: data.clusterTitle || data.title,
-  lead: {
-    title: data.title,
-    url: data.url,
-    source: data.source,
-    sourceDomain: data.sourceDomain,
-    summary: data.summary,
-    publishedAt: formatRelativeTime(data.publishedAt),
-  },
-  related: related.map((r) => ({
-    title: r.title,
-    url: r.url,
-    source: r.source,
-    sourceDomain: r.sourceDomain || data.sourceDomain,
-    publishedAt: r.publishedAt ? formatRelativeTime(r.publishedAt) : 'Today',
-  })),
-});
 ---
 
 <article
@@ -113,11 +95,6 @@ const clusterPayload = JSON.stringify({
 
       <div class="mt-2 flex items-center gap-2 text-xs text-[var(--gn-text-muted)]">
         <time datetime={data.publishedAt.toISOString()}>{formatRelativeTime(data.publishedAt)}</time>
-        {data.curatedBy === 'muse-agent' && (
-          <span class="px-1.5 py-0.5 rounded bg-[var(--gn-chip-bg)] text-[10px] font-medium text-[var(--gn-accent-text)]">
-            AI Curated
-          </span>
-        )}
       </div>
     </div>
 
@@ -150,22 +127,6 @@ const clusterPayload = JSON.stringify({
           </div>
         ))}
       </div>
-
-      {related.length > 0 && (
-        <div class="pt-1 flex items-center justify-end">
-          <button
-            type="button"
-            data-full-coverage={clusterPayload}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)] hover:bg-[var(--gn-accent-soft)] hover:text-[var(--gn-accent-text)] transition cursor-pointer"
-          >
-            <!-- Google News Full Coverage icon -->
-            <svg class="w-4 h-4 text-[var(--gn-accent)]" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3 5h8v6H3V5zm0 8h8v6H3v-6zm10-8h8v2h-8V5zm0 4h8v2h-8V9zm0 4h8v2h-8v-2zm0 4h8v2h-8v-2z" />
-            </svg>
-            <span>Full coverage</span>
-          </button>
-        </div>
-      )}
     </div>
   </div>
 </article>
