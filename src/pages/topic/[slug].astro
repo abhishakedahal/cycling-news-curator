@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import TopStoryCluster from '../../components/TopStoryCluster.astro';
 import StoryRow from '../../components/StoryRow.astro';
-import { getPublishedStories } from '../../lib/stories';
+import { getPublishedStories, spreadBySource } from '../../lib/stories';
 import { TOPICS, getTopicMeta } from '../../lib/topics';
 import { withBase } from '../../lib/url';
 
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const { slug } = Astro.params;
 const topic = getTopicMeta(slug ?? 'pro-racing');
 const allStories = await getPublishedStories();
-const topicStories = allStories.filter((s) => s.data.topic === topic.slug);
+const topicStories = spreadBySource(allStories.filter((s) => s.data.topic === topic.slug));
 const leadStory = topicStories[0];
 const restStories = topicStories.slice(1);
 ---

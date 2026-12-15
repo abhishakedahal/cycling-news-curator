@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import TopStoryCluster from '../components/TopStoryCluster.astro';
 import StoryRow from '../components/StoryRow.astro';
 import SourceBadge from '../components/SourceBadge.astro';
-import { getPublishedStories, getEnabledSources, getSiteSettings } from '../lib/stories';
+import { getPublishedStories, getEnabledSources, getSiteSettings, spreadBySource } from '../lib/stories';
 import { TOPICS } from '../lib/topics';
 import { withBase } from '../lib/url';
 
@@ -13,20 +13,20 @@ const [stories, sources, settings] = await Promise.all([
   getSiteSettings(),
 ]);
 
-const topStoriesAll = stories.filter((s) => s.data.section === 'top-stories');
+const topStoriesAll = spreadBySource(stories.filter((s) => s.data.section === 'top-stories'));
 const leadClusters = topStoriesAll.slice(0, 2);
 const moreTopStories = topStoriesAll.slice(2);
 
-const picksForYou = stories.filter((s) => s.data.section === 'picks-for-you').slice(0, 4);
-const localStories = stories.filter(
-  (s) => s.data.section === 'local' || s.data.topic === 'local-advocacy'
+const picksForYou = spreadBySource(stories.filter((s) => s.data.section === 'picks-for-you')).slice(0, 4);
+const localStories = spreadBySource(
+  stories.filter((s) => s.data.section === 'local' || s.data.topic === 'local-advocacy')
 ).slice(0, 4);
 const factChecks = stories.filter((s) => Boolean(s.data.factCheck)).slice(0, 3);
 
 // Topic bento cards (first 6 topics that have stories, falling back gracefully)
 const topicBuckets = TOPICS.map((topic) => ({
   topic,
-  items: stories.filter((s) => s.data.topic === topic.slug).slice(0, 3),
+  items: spreadBySource(stories.filter((s) => s.data.topic === topic.slug)).slice(0, 3),
 })).filter((b) => b.items.length > 0);
 
 const todayFormatted = new Date().toLocaleDateString('en-US', {
