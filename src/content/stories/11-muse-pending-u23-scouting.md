@@ -16,7 +16,6 @@ clusterTitle: ''
 isLead: false
 relatedCoverage: []
 location: ''
-factCheck: null
 curatorNotes: Curated by Muse Agent from RSS scan. Awaiting editor approval in /admin/ before going live.
 tags:
   - U23
