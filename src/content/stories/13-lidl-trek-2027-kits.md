@@ -4,7 +4,7 @@ url: "https://www.cyclingnews.com/pro-cycling/teams-riders/a-groovy-take-on-an-i
 source: "Cyclingnews"
 sourceDomain: "cyclingnews.com"
 sourceColor: "#d93025"
-image: "/images/covers/peloton.svg"
+image: 'https://cdn.mos.cms.futurecdn.net/n7neAswC7FsPhVsB7zZGyC-1000-80.jpg'
 summary: "Lidl-Trek have unveiled their updated 2027 kits, celebrating 10 years of partnership with Santini and what the team calls a more fluid aesthetic."
 topic: "pro-racing"
 section: "top-stories"

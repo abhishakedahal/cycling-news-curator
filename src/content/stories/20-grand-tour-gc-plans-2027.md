@@ -6,7 +6,7 @@ url: https://www.domestiquecycling.com/en/news/giro-tour-or-vuelta-the-early-gra
 source: Domestique Cycling
 sourceDomain: domestiquecycling.com
 sourceColor: '#0b8043'
-image: /images/covers/grand-tours.svg
+image: 'https://domestique-cycling.b-cdn.net/production/2026/Men/Team-Visma-Lease-a-Bike/CORVOS_00039128-384.jpg?width=1800&height=945&quality=75&crop=6000%2C3150%2C0%2C425'
 summary: 'With the 2027 Giro and Tour routes unveiled, the GC picture is taking shape: Red Bull-Bora-Hansgrohe will send a Lipowitz-Pellizzari-Hindley trident to the Giro, whose brutal final week features the Mortirolo, Gavia and Monte Zoncolan, while the Tour suits the strongest time triallists.'
 topic: grand-tours
 section: standard

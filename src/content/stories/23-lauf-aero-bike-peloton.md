@@ -6,7 +6,7 @@ url: https://www.cyclingweekly.com/racing/a-funky-looking-aero-bike-from-iceland
 source: Cycling Weekly
 sourceDomain: cyclingweekly.com
 sourceColor: '#c5221f'
-image: /images/covers/gear-tech.svg
+image: 'https://cdn.mos.cms.futurecdn.net/vmYr43nKpbMz9J4CWLRkq-2000-80.jpg'
 summary: 'The new Lauf BC-R aero bike from Iceland could be Picnic PostNL''s race bike for 2027, with a deal reportedly agreed to bring one of the peloton''s most distinctive designs to the WorldTour.'
 topic: gear-tech
 section: standard

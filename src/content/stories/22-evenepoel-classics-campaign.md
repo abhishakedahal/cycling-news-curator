@@ -6,7 +6,7 @@ url: https://www.domestiquecycling.com/en/news/evenepoel-confirms-expanded-class
 source: Domestique Cycling
 sourceDomain: domestiquecycling.com
 sourceColor: '#0b8043'
-image: /images/covers/classics.svg
+image: 'https://domestique-cycling.b-cdn.net/production/2025/CORVOS_00038607-198.jpg?width=1800&height=945&quality=75&crop=2000%2C1050%2C0%2C141'
 summary: 'Evenepoel will debut at Omloop Het Nieuwsblad, Kuurne-Brussels-Kuurne and Milan-San Remo, return to the Tour of Flanders and finish spring in the Ardennes, before making the Tour de France his central 2027 target.'
 topic: classics
 section: standard

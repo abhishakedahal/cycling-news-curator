@@ -6,7 +6,7 @@ url: https://www.cyclingnews.com/pro-cycling/racing/lidl-trek-reveal-grand-tour-
 source: Cyclingnews
 sourceDomain: cyclingnews.com
 sourceColor: '#d93025'
-image: /images/covers/grand-tours.svg
+image: 'https://cdn.mos.cms.futurecdn.net/46rNxhgDabfDfKxisFWt28-2560-80.png'
 summary: 'Lidl-Trek management confirmed their 2027 Grand Tour programmes at the December media day, balancing the ambitions of Mads Pedersen, Juan Ayuso, Felix Gall and more across the Giro, Tour and Vuelta.'
 topic: grand-tours
 section: top-stories

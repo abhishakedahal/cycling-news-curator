@@ -6,7 +6,7 @@ url: https://www.cyclingnews.com/pro-cycling/teams-riders/paul-seixas-to-join-fo
 source: Cyclingnews
 sourceDomain: cyclingnews.com
 sourceColor: '#d93025'
-image: /images/covers/peloton.svg
+image: 'https://cdn.mos.cms.futurecdn.net/NxHBm59knaAMhUAUCnqS3-2560-80.png'
 summary: 'According to Il Giornale, the 20-year-old French prodigy Paul Seixas has reportedly already signed to join Tadej Pogačar at UAE Team Emirates-XRG from 2028, deciding his transfer saga early.'
 topic: pro-racing
 section: top-stories

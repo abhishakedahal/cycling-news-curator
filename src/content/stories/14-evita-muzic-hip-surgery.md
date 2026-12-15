@@ -4,7 +4,7 @@ url: "https://www.cyclingnews.com/pro-cycling/womens-cycling/evita-muzic-joins-c
 source: "Cyclingnews"
 sourceDomain: "cyclingnews.com"
 sourceColor: "#d93025"
-image: "/images/covers/peloton.svg"
+image: 'https://cdn.mos.cms.futurecdn.net/WksQC67677DdJYMmAnELAL-2560-80.jpg'
 summary: "French racer Évita Muzic is set to be out of action for a few months after undergoing a hip osteotomy procedure on Monday, joining Célia Gery on the FDJ United-Suez sidelines."
 topic: "womens-pro"
 section: "top-stories"

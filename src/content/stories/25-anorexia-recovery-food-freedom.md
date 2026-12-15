@@ -6,7 +6,7 @@ url: https://velo.outsideonline.com/road/road-culture/anorexia-recovery-and-find
 source: Velo
 sourceDomain: velo.outsideonline.com
 sourceColor: '#e37400'
-image: /images/covers/training.svg
+image: 'https://velo-cdn.outsideonline.com/wp-content/uploads/2026/12/GettyImages-1250968016-scaled-e1797264377144.jpg'
 summary: 'A first-person account of how chasing watts per kilo descended into an eating disorder, RED-S and depression — and how the author finally started digging their way back to food freedom in 2026.'
 topic: training
 section: standard
