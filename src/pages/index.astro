@@ -49,7 +49,7 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
         <p class="text-[13px] text-[var(--gn-text-muted)] mt-0.5">{todayFormatted}</p>
       </div>
 
-      <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[var(--gn-surface)] border border-[var(--gn-border)] self-start sm:self-auto min-w-0 flex-1 sm:max-w-[560px]">
+      <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[var(--gn-surface)] border border-[var(--gn-border)] w-full max-w-full min-w-0 overflow-hidden sm:w-auto sm:flex-1 sm:max-w-[560px]">
         <span class="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[var(--gn-accent-text)]">Latest</span>
         <div class="news-ticker min-w-0 flex-1 overflow-hidden" aria-label="Latest cycling news">
           <div class="news-ticker-track flex whitespace-nowrap">
