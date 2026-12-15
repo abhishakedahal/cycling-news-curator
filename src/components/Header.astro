@@ -77,33 +77,8 @@ const primaryLinks = [
       </div>
     </div>
 
-    <!-- Right: Editorial Queue, CMS Admin, Theme -->
+    <!-- Right: Theme Toggle -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <a
-        href={withBase('/editorial/')}
-        title="Editorial Queue & AI Agent Review"
-        class:list={[
-          'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition',
-          activeTab === 'editorial'
-            ? 'bg-[var(--gn-accent-soft)] text-[var(--gn-accent-text)] border-transparent'
-            : 'border-[var(--gn-border)] text-[var(--gn-text-secondary)] hover:bg-[var(--gn-surface-hover)]',
-        ]}
-      >
-        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-        Editorial Queue
-      </a>
-
-      <a
-        href={withBase('/admin/')}
-        title="Open Sveltia CMS Admin Dashboard"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#1a73e8] text-white hover:bg-[#1557b0] transition"
-      >
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 18.55 2.8a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
-        </svg>
-        <span>Admin CMS</span>
-      </a>
-
       <button
         id="gn-theme-toggle"
         type="button"
@@ -239,26 +214,5 @@ const primaryLinks = [
         <span>{topic.label}</span>
       </a>
     ))}
-
-    <div class="my-2 border-t border-[var(--gn-divider)]"></div>
-    <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--gn-text-muted)]">
-      Editor &amp; AI Curator
-    </p>
-    <a
-      href={withBase('/editorial/')}
-      class="flex items-center justify-between px-4 py-2.5 rounded-full text-[var(--gn-text-secondary)] hover:bg-[var(--gn-surface-hover)]"
-    >
-      <span>Editorial Queue</span>
-      <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-        Review
-      </span>
-    </a>
-    <a
-      href={withBase('/admin/')}
-      class="flex items-center justify-between px-4 py-2.5 rounded-full text-[#1a73e8] font-medium hover:bg-[var(--gn-accent-soft)]"
-    >
-      <span>Sveltia Admin CMS</span>
-      <span>→</span>
-    </a>
   </div>
 </aside>

@@ -21,7 +21,7 @@ collections:
       fields: ["publishedAt", "status", "source", "topic", "title"]
       default:
         field: "publishedAt"
-        direction: "Descending"
+        direction: "descending"
     view_filters:
       - label: "Pending Review (AI / RSS)"
         field: "status"
@@ -165,7 +165,7 @@ collections:
       - { label: "Publication Name", name: "name", widget: "string" }
       - { label: "Domain", name: "domain", widget: "string" }
       - { label: "RSS Feed URL", name: "rssUrl", widget: "string" }
-      - label: "Default Topic", name: "defaultTopic", widget: "select", options: ["pro-racing", "grand-tours", "classics", "gear-tech", "gravel-mtb", "training", "womens-pro", "local-advocacy"] }
+      - { label: "Default Topic", name: "defaultTopic", widget: "select", options: ["pro-racing", "grand-tours", "classics", "gear-tech", "gravel-mtb", "training", "womens-pro", "local-advocacy"] }
       - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
       - { label: "Trust Tier", name: "trustTier", widget: "select", options: ["primary", "secondary"], default: "primary" }
       - { label: "Brand Color (Hex)", name: "logoColor", widget: "string", default: "#1a73e8" }

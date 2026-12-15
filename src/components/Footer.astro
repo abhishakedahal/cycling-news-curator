@@ -18,8 +18,9 @@ const { settings } = Astro.props;
       <p class="mt-1">{settings.curatorBannerText}</p>
     </div>
     <div class="flex flex-wrap items-center gap-4">
-      <a href={withBase('/editorial/')} class="hover:text-[var(--gn-accent-text)]">Editorial Queue</a>
-      <a href={withBase('/admin/')} class="hover:text-[var(--gn-accent-text)]">Admin CMS</a>
+      <a href={withBase('/')} class="hover:text-[var(--gn-accent-text)]">Home</a>
+      <a href={withBase('/for-you/')} class="hover:text-[var(--gn-accent-text)]">For you</a>
+      <a href={withBase('/showcase/')} class="hover:text-[var(--gn-accent-text)]">News Showcase</a>
       <a href={withBase('/following/')} class="hover:text-[var(--gn-accent-text)]">Sources &amp; Following</a>
     </div>
   </div>

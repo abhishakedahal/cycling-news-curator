@@ -1,190 +1,448 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import SourceBadge from '../components/SourceBadge.astro';
-import { getAllStoriesForAdmin, getEnabledSources } from '../lib/stories';
-import { formatRelativeTime, withBase } from '../lib/url';
+import { withBase } from '../lib/url';
 
-const [allStories, sources] = await Promise.all([
-  getAllStoriesForAdmin(),
-  getEnabledSources(),
-]);
-
-const counts = {
-  all: allStories.length,
-  pending_review: allStories.filter((s) => s.data.status === 'pending_review').length,
-  draft: allStories.filter((s) => s.data.status === 'draft').length,
-  published: allStories.filter((s) => s.data.status === 'published').length,
-  archived: allStories.filter((s) => s.data.status === 'archived').length,
-};
-
-const statusBadgeStyles: Record<string, string> = {
-  published: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-  pending_review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  draft: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  archived: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
-};
+const REPO = 'abhishakedahal/cycling-news-curator';
+const BRANCH = 'main';
+const ADMIN_BASE = withBase('/admin/');
 ---
 
-<Layout title="Editorial Queue — Cycling News" activeTab="editorial">
+<Layout title="Admin Editorial Queue — Cycling News" activeTab="" noindex={true}>
   <div class="max-w-[1280px] mx-auto px-3 sm:px-6 pt-6 pb-12 space-y-6">
-    <!-- Top Editorial Overview Bar -->
-    <div class="gn-card p-6 border border-[var(--gn-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div>
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--gn-accent-text)]">
-          WordPress-Style Publishing Control
-        </span>
-        <h1 class="text-[26px] font-normal text-[var(--gn-text)] mt-0.5">
-          Editorial Queue &amp; AI Curation Review
-        </h1>
-        <p class="text-sm text-[var(--gn-text-muted)] mt-1 max-w-2xl">
-          Stories curated by <strong>Muse Agent</strong> or RSS scripts enter as <code class="px-1.5 py-0.5 rounded bg-[var(--gn-chip-bg)] text-xs">pending_review</code> or <code class="px-1.5 py-0.5 rounded bg-[var(--gn-chip-bg)] text-xs">draft</code> and stay hidden from readers until you approve &amp; publish them in <strong>Sveltia Admin CMS</strong>.
-        </p>
+    <!-- Admin Gate (Rendered to unauthenticated visitors; zero drafts in static HTML) -->
+    <section
+      id="ed-auth-gate"
+      class="max-w-lg mx-auto mt-10 gn-card p-7 border border-[var(--gn-border)] shadow-sm"
+    >
+      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--gn-accent-text)]">
+        <span>Restricted Access</span>
+      </div>
+      <h1 class="text-2xl font-normal text-[var(--gn-text)] mt-1">Admin Editorial Queue</h1>
+      <p class="text-sm text-[var(--gn-text-muted)] mt-1.5">
+        Sign in with a GitHub Personal Access Token that has write permission to
+        <code class="px-1.5 py-0.5 rounded bg-[var(--gn-chip-bg)] text-xs">{REPO}</code>.
+      </p>
+
+      <form id="ed-auth-form" class="mt-5 space-y-4">
+        <div>
+          <label for="ed-token-input" class="block text-xs font-medium text-[var(--gn-text-secondary)] mb-1.5">
+            GitHub Personal Access Token
+          </label>
+          <input
+            id="ed-token-input"
+            type="password"
+            required
+            autocomplete="off"
+            placeholder="github_pat_..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-surface-subtle)] text-sm text-[var(--gn-text)] outline-none focus:border-[var(--gn-accent)]"
+          />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-[var(--gn-text-muted)] cursor-pointer">
+          <input id="ed-remember-token" type="checkbox" class="rounded" />
+          <span>Remember token in this browser (localStorage)</span>
+        </label>
+
+        <p id="ed-auth-error" class="hidden text-xs text-red-600 dark:text-red-400"></p>
+
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button
+            type="submit"
+            id="ed-auth-submit"
+            class="px-5 py-2.5 rounded-full bg-[#1a73e8] text-white text-sm font-medium hover:bg-[#1557b0] transition cursor-pointer"
+          >
+            Verify &amp; Open Queue
+          </button>
+          <a href={ADMIN_BASE} class="text-xs font-medium text-[var(--gn-accent-text)] hover:underline">
+            Open Sveltia CMS →
+          </a>
+        </div>
+      </form>
+    </section>
+
+    <!-- Protected Admin Workspace (Populated client-side ONLY after GitHub repo write permission check) -->
+    <div id="ed-workspace" class="hidden space-y-6">
+      <div class="gn-card p-6 border border-[var(--gn-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Authenticated Admin · <span id="ed-admin-user"></span>
+          </span>
+          <h1 class="text-[26px] font-normal text-[var(--gn-text)] mt-0.5">
+            Editorial Queue &amp; AI Curation Review
+          </h1>
+          <p class="text-sm text-[var(--gn-text-muted)] mt-1">
+            Approve Muse Agent or RSS Bot drafts with one click, or open full editing in Sveltia CMS.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="ed-refresh-btn"
+            type="button"
+            class="px-4 py-2 rounded-full border border-[var(--gn-border)] text-xs font-medium text-[var(--gn-text)] hover:bg-[var(--gn-surface-hover)] cursor-pointer"
+          >
+            Refresh from GitHub
+          </button>
+          <a
+            href={ADMIN_BASE}
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1a73e8] text-white text-xs font-medium hover:bg-[#1557b0] transition"
+          >
+            Open Sveltia CMS →
+          </a>
+          <button
+            id="ed-logout-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-full text-xs text-red-600 dark:text-red-400 hover:bg-[var(--gn-surface-hover)] cursor-pointer"
+          >
+            Sign out
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <a
-          href={withBase('/admin/')}
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1a73e8] text-white text-sm font-medium hover:bg-[#1557b0] transition"
-        >
-          Open Sveltia Admin CMS →
-        </a>
-      </div>
-    </div>
-
-    <!-- Status Summary Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-      <button type="button" data-status-filter="all" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-[var(--gn-accent)]">
-        <p class="text-xs text-[var(--gn-text-muted)]">All Entries</p>
-        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.all}</p>
-      </button>
-      <button type="button" data-status-filter="pending_review" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-amber-500">
-        <p class="text-xs text-amber-600 dark:text-amber-400 font-medium">Pending Review</p>
-        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.pending_review}</p>
-      </button>
-      <button type="button" data-status-filter="draft" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-slate-400">
-        <p class="text-xs text-[var(--gn-text-muted)]">Drafts</p>
-        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.draft}</p>
-      </button>
-      <button type="button" data-status-filter="published" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-emerald-500">
-        <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Published Live</p>
-        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.published}</p>
-      </button>
-      <button type="button" data-status-filter="archived" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-rose-400">
-        <p class="text-xs text-[var(--gn-text-muted)]">Archived</p>
-        <p class="text-2xl font-medium text-[var(--gn-text)] mt-1">{counts.archived}</p>
-      </button>
-    </div>
-
-    <!-- Posts Table (WordPress-like All Posts view) -->
-    <section class="gn-card border border-[var(--gn-border)] overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-[var(--gn-divider)] flex items-center justify-between">
-        <h2 class="text-base font-medium text-[var(--gn-text)]">Curated Stories Repository</h2>
-        <span class="text-xs text-[var(--gn-text-muted)]">Click any status card above to filter</span>
+      <!-- Status Counters / Filter Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <button type="button" data-status-filter="all" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-[var(--gn-accent)]">
+          <p class="text-xs text-[var(--gn-text-muted)]">All Entries</p>
+          <p id="cnt-all" class="text-2xl font-medium text-[var(--gn-text)] mt-1">0</p>
+        </button>
+        <button type="button" data-status-filter="pending_review" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-amber-500">
+          <p class="text-xs text-amber-600 dark:text-amber-400 font-medium">Pending Review</p>
+          <p id="cnt-pending_review" class="text-2xl font-medium text-[var(--gn-text)] mt-1">0</p>
+        </button>
+        <button type="button" data-status-filter="draft" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-slate-400">
+          <p class="text-xs text-[var(--gn-text-muted)]">Drafts</p>
+          <p id="cnt-draft" class="text-2xl font-medium text-[var(--gn-text)] mt-1">0</p>
+        </button>
+        <button type="button" data-status-filter="published" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-emerald-500">
+          <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Published Live</p>
+          <p id="cnt-published" class="text-2xl font-medium text-[var(--gn-text)] mt-1">0</p>
+        </button>
+        <button type="button" data-status-filter="archived" class="gn-card p-4 border border-[var(--gn-border)] text-left cursor-pointer hover:border-rose-400">
+          <p class="text-xs text-[var(--gn-text-muted)]">Archived</p>
+          <p id="cnt-archived" class="text-2xl font-medium text-[var(--gn-text)] mt-1">0</p>
+        </button>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-[var(--gn-surface-subtle)] text-xs text-[var(--gn-text-muted)] uppercase border-b border-[var(--gn-divider)]">
-            <tr>
-              <th class="px-5 py-3 font-medium">Headline &amp; Curator Notes</th>
-              <th class="px-4 py-3 font-medium">Source</th>
-              <th class="px-4 py-3 font-medium">Topic / Section</th>
-              <th class="px-4 py-3 font-medium">Curated By</th>
-              <th class="px-4 py-3 font-medium">Status</th>
-              <th class="px-4 py-3 font-medium text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[var(--gn-divider)]">
-            {allStories.map((story) => (
-              <tr data-editorial-row data-status={story.data.status} class="hover:bg-[var(--gn-surface-hover)]/60">
-                <td class="px-5 py-3.5 max-w-md">
-                  <a
-                    href={story.data.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="font-medium text-[var(--gn-text)] hover:underline block"
-                  >
-                    {story.data.title}
-                  </a>
-                  {story.data.curatorNotes && (
-                    <p class="text-xs text-[var(--gn-text-muted)] mt-1">Note: {story.data.curatorNotes}</p>
-                  )}
-                  <p class="text-[11px] text-[var(--gn-text-muted)] mt-0.5">
-                    File: <code>src/content/stories/{story.id}.md</code> · {formatRelativeTime(story.data.publishedAt)}
-                  </p>
-                </td>
-                <td class="px-4 py-3.5 whitespace-nowrap">
-                  <SourceBadge
-                    source={story.data.source}
-                    sourceDomain={story.data.sourceDomain}
-                    sourceColor={story.data.sourceColor}
-                  />
-                </td>
-                <td class="px-4 py-3.5 whitespace-nowrap text-xs text-[var(--gn-text-secondary)]">
-                  <div>{story.data.topic}</div>
-                  <div class="text-[11px] text-[var(--gn-text-muted)]">{story.data.section}</div>
-                </td>
-                <td class="px-4 py-3.5 whitespace-nowrap text-xs">
-                  <span class="px-2 py-0.5 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)]">
-                    {story.data.curatedBy}
-                  </span>
-                </td>
-                <td class="px-4 py-3.5 whitespace-nowrap text-xs">
-                  <span class={`px-2.5 py-0.5 rounded-full font-medium ${statusBadgeStyles[story.data.status] || ''}`}>
-                    {story.data.status.replace('_', ' ')}
-                  </span>
-                </td>
-                <td class="px-4 py-3.5 whitespace-nowrap text-right text-xs">
-                  <a
-                    href={withBase(`/admin/#/collections/stories/entries/${story.id}`)}
-                    class="text-[var(--gn-accent-text)] font-medium hover:underline"
-                  >
-                    Edit in CMS →
-                  </a>
-                </td>
+      <!-- Open Editorial Pull Requests -->
+      <section id="ed-prs-section" class="hidden gn-card p-5 border border-[var(--gn-border)]">
+        <h2 class="text-base font-medium text-[var(--gn-text)] mb-3">Open Editorial / RSS Pull Requests</h2>
+        <div id="ed-prs-list" class="space-y-2 text-xs"></div>
+      </section>
+
+      <!-- Live Stories Table -->
+      <section class="gn-card border border-[var(--gn-border)] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[var(--gn-divider)] flex items-center justify-between">
+          <h2 class="text-base font-medium text-[var(--gn-text)]">Curated Stories on <code class="text-xs">{BRANCH}</code></h2>
+          <span id="ed-action-toast" class="text-xs text-[var(--gn-accent-text)]"></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-[var(--gn-surface-subtle)] text-xs text-[var(--gn-text-muted)] uppercase border-b border-[var(--gn-divider)]">
+              <tr>
+                <th class="px-5 py-3 font-medium">Headline &amp; Curator Notes</th>
+                <th class="px-4 py-3 font-medium">Source</th>
+                <th class="px-4 py-3 font-medium">Topic / Section</th>
+                <th class="px-4 py-3 font-medium">Curated By</th>
+                <th class="px-4 py-3 font-medium">Status</th>
+                <th class="px-4 py-3 font-medium text-right">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Monitored RSS Sources -->
-    <section class="gn-card p-5 border border-[var(--gn-border)]">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-medium text-[var(--gn-text)]">Active RSS Feeds for Muse &amp; Curators</h2>
-        <a href={withBase('/admin/#/collections/sources')} class="text-xs text-[var(--gn-accent-text)] font-medium hover:underline">
-          Manage feeds in CMS →
-        </a>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-        {sources.map((src) => (
-          <div class="p-3 rounded-xl border border-[var(--gn-border)] flex flex-col gap-1">
-            <SourceBadge
-              source={src.data.name}
-              sourceDomain={src.data.domain}
-              sourceColor={src.data.logoColor}
-            />
-            <span class="text-[var(--gn-text-muted)] truncate">{src.data.rssUrl}</span>
-          </div>
-        ))}
-      </div>
-    </section>
+            </thead>
+            <tbody id="ed-table-body" class="divide-y divide-[var(--gn-divider)]"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <script is:inline>
+  <script is:inline define:vars={{ REPO, BRANCH, ADMIN_BASE }}>
     (() => {
-      const buttons = document.querySelectorAll('[data-status-filter]');
-      const rows = document.querySelectorAll('[data-editorial-row]');
-      buttons.forEach((btn) => {
+      const STORAGE_KEY = 'gn-admin-gh-token';
+      const gateEl = document.getElementById('ed-auth-gate');
+      const workspaceEl = document.getElementById('ed-workspace');
+      const formEl = document.getElementById('ed-auth-form');
+      const tokenInput = document.getElementById('ed-token-input');
+      const rememberCheck = document.getElementById('ed-remember-token');
+      const errorEl = document.getElementById('ed-auth-error');
+      const userLabel = document.getElementById('ed-admin-user');
+      const tbody = document.getElementById('ed-table-body');
+      const toastEl = document.getElementById('ed-action-toast');
+      const prsSection = document.getElementById('ed-prs-section');
+      const prsList = document.getElementById('ed-prs-list');
+
+      let activeToken = '';
+      let activeFilter = 'all';
+      let loadedEntries = [];
+
+      const escapeHtml = (str) =>
+        String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const getStoredToken = () =>
+        sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY) || '';
+
+      const saveToken = (token, persist) => {
+        sessionStorage.setItem(STORAGE_KEY, token);
+        if (persist) localStorage.setItem(STORAGE_KEY, token);
+        else localStorage.removeItem(STORAGE_KEY);
+      };
+
+      const clearToken = () => {
+        sessionStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY);
+      };
+
+      const ghFetch = async (path, options = {}) => {
+        const res = await fetch(`https://api.github.com${path}`, {
+          ...options,
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${activeToken}`,
+            ...(options.headers || {}),
+          },
+        });
+        if (!res.ok) {
+          const msg = await res.text();
+          throw new Error(`GitHub API ${res.status}: ${msg}`);
+        }
+        return res.json();
+      };
+
+      const decodeUtf8Base64 = (b64) => {
+        const bin = atob(b64.replace(/\n/g, ''));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      };
+
+      const encodeUtf8Base64 = (str) => {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach((b) => (bin += String.fromCharCode(b)));
+        return btoa(bin);
+      };
+
+      const parseFrontmatter = (md) => {
+        const match = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        if (!match) return {};
+        const yamlBlock = match[1];
+        const readKey = (key) => {
+          const m = yamlBlock.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
+          if (!m) return '';
+          return m[1].trim().replace(/^["']|["']$/g, '');
+        };
+        return {
+          title: readKey('title'),
+          url: readKey('url'),
+          source: readKey('source'),
+          topic: readKey('topic'),
+          section: readKey('section'),
+          publishedAt: readKey('publishedAt'),
+          status: readKey('status') || 'pending_review',
+          curatedBy: readKey('curatedBy') || 'human',
+          curatorNotes: readKey('curatorNotes'),
+        };
+      };
+
+      const statusBadge = (st) => {
+        const map = {
+          published: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+          pending_review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+          draft: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+          archived: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
+        };
+        return map[st] || map.draft;
+      };
+
+      const renderTable = () => {
+        const counts = { all: loadedEntries.length, pending_review: 0, draft: 0, published: 0, archived: 0 };
+        loadedEntries.forEach((e) => {
+          if (counts[e.meta.status] !== undefined) counts[e.meta.status]++;
+        });
+        Object.entries(counts).forEach(([k, v]) => {
+          const el = document.getElementById(`cnt-${k}`);
+          if (el) el.textContent = String(v);
+        });
+
+        const visible =
+          activeFilter === 'all'
+            ? loadedEntries
+            : loadedEntries.filter((e) => e.meta.status === activeFilter);
+
+        if (!tbody) return;
+        tbody.innerHTML = visible
+          .map((item) => {
+            const slug = item.name.replace(/\.md$/, '');
+            const st = item.meta.status;
+            return `
+              <tr class="hover:bg-[var(--gn-surface-hover)]/60">
+                <td class="px-5 py-3.5 max-w-md">
+                  <a href="${escapeHtml(item.meta.url)}" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--gn-text)] hover:underline block">
+                    ${escapeHtml(item.meta.title || item.name)}
+                  </a>
+                  ${item.meta.curatorNotes ? `<p class="text-xs text-[var(--gn-text-muted)] mt-1">Note: ${escapeHtml(item.meta.curatorNotes)}</p>` : ''}
+                  <p class="text-[11px] text-[var(--gn-text-muted)] mt-0.5"><code>${escapeHtml(item.name)}</code></p>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-xs text-[var(--gn-text-secondary)]">${escapeHtml(item.meta.source)}</td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-xs text-[var(--gn-text-secondary)]">
+                  <div>${escapeHtml(item.meta.topic)}</div>
+                  <div class="text-[11px] text-[var(--gn-text-muted)]">${escapeHtml(item.meta.section)}</div>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-xs">
+                  <span class="px-2 py-0.5 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)]">${escapeHtml(item.meta.curatedBy)}</span>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-xs">
+                  <span class="px-2.5 py-0.5 rounded-full font-medium ${statusBadge(st)}">${escapeHtml(st.replace('_', ' '))}</span>
+                </td>
+                <td class="px-4 py-3.5 whitespace-nowrap text-right text-xs space-x-2">
+                  ${st !== 'published' ? `<button type="button" data-set-status="published" data-file-path="${escapeHtml(item.path)}" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Publish</button>` : `<button type="button" data-set-status="archived" data-file-path="${escapeHtml(item.path)}" class="px-2.5 py-1 rounded-full border border-[var(--gn-border)] hover:bg-[var(--gn-surface-hover)] cursor-pointer">Archive</button>`}
+                  <a href="${ADMIN_BASE}#/collections/stories/entries/${encodeURIComponent(slug)}" class="text-[var(--gn-accent-text)] font-medium hover:underline">CMS →</a>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      };
+
+      const loadQueue = async () => {
+        if (toastEl) toastEl.textContent = 'Syncing from GitHub...';
+        const [files, prs] = await Promise.all([
+          ghFetch(`/repos/${REPO}/contents/src/content/stories?ref=${BRANCH}`),
+          ghFetch(`/repos/${REPO}/pulls?state=open`),
+        ]);
+
+        const mdFiles = files.filter((f) => f.name.endsWith('.md'));
+        const detailed = await Promise.all(
+          mdFiles.map(async (f) => {
+            const data = await ghFetch(`/repos/${REPO}/contents/${f.path}?ref=${BRANCH}`);
+            const raw = decodeUtf8Base64(data.content);
+            return {
+              name: f.name,
+              path: f.path,
+              sha: data.sha,
+              raw,
+              meta: parseFrontmatter(raw),
+            };
+          })
+        );
+
+        detailed.sort((a, b) => (b.meta.publishedAt || '').localeCompare(a.meta.publishedAt || ''));
+        loadedEntries = detailed;
+        renderTable();
+
+        if (prsSection && prsList) {
+          if (prs.length > 0) {
+            prsSection.classList.remove('hidden');
+            prsList.innerHTML = prs
+              .map(
+                (pr) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border border-[var(--gn-border)]">
+                  <div>
+                    <a href="${escapeHtml(pr.html_url)}" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--gn-text)] hover:underline">#${pr.number} ${escapeHtml(pr.title)}</a>
+                    <span class="ml-2 text-[var(--gn-text-muted)]">by ${escapeHtml(pr.user?.login)}</span>
+                  </div>
+                  <a href="${escapeHtml(pr.html_url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--gn-accent-text)] font-medium">Review PR ↗</a>
+                </div>`
+              )
+              .join('');
+          } else {
+            prsSection.classList.add('hidden');
+          }
+        }
+        if (toastEl) toastEl.textContent = `Synced ${detailed.length} stories`;
+      };
+
+      const verifyAndEnter = async (token, persist = false) => {
+        activeToken = token.trim();
+        if (!activeToken) return;
+        errorEl?.classList.add('hidden');
+
+        try {
+          const [repoInfo, userInfo] = await Promise.all([
+            ghFetch(`/repos/${REPO}`),
+            ghFetch('/user'),
+          ]);
+
+          if (!repoInfo.permissions?.push && !repoInfo.permissions?.admin) {
+            throw new Error('This token does not have write/admin access to the repository.');
+          }
+
+          saveToken(activeToken, persist);
+          if (userLabel) userLabel.textContent = userInfo.login;
+          gateEl?.classList.add('hidden');
+          workspaceEl?.classList.remove('hidden');
+          await loadQueue();
+        } catch (err) {
+          activeToken = '';
+          clearToken();
+          if (errorEl) {
+            errorEl.textContent = err.message || 'Authentication failed.';
+            errorEl.classList.remove('hidden');
+          }
+        }
+      };
+
+      formEl?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        verifyAndEnter(tokenInput?.value || '', Boolean(rememberCheck?.checked));
+      });
+
+      document.getElementById('ed-refresh-btn')?.addEventListener('click', loadQueue);
+      document.getElementById('ed-logout-btn')?.addEventListener('click', () => {
+        clearToken();
+        activeToken = '';
+        workspaceEl?.classList.add('hidden');
+        gateEl?.classList.remove('hidden');
+        if (tokenInput) tokenInput.value = '';
+      });
+
+      document.querySelectorAll('[data-status-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const targetStatus = btn.getAttribute('data-status-filter');
-          rows.forEach((row) => {
-            const st = row.getAttribute('data-status');
-            row.style.display = targetStatus === 'all' || st === targetStatus ? '' : 'none';
-          });
+          activeFilter = btn.getAttribute('data-status-filter') || 'all';
+          renderTable();
         });
       });
+
+      document.addEventListener('click', async (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const statusBtn = target.closest('[data-set-status]');
+        if (!statusBtn) return;
+
+        const nextStatus = statusBtn.getAttribute('data-set-status');
+        const filePath = statusBtn.getAttribute('data-file-path');
+        const entry = loadedEntries.find((item) => item.path === filePath);
+        if (!entry || !nextStatus) return;
+
+        statusBtn.setAttribute('disabled', 'true');
+        if (toastEl) toastEl.textContent = `Updating ${entry.name} to ${nextStatus}...`;
+
+        try {
+          const updatedRaw = entry.raw.match(/^status:\s*.+$/m)
+            ? entry.raw.replace(/^status:\s*.+$/m, `status: "${nextStatus}"`)
+            : entry.raw.replace(/^---\r?\n/, `---\nstatus: "${nextStatus}"\n`);
+
+          await ghFetch(`/repos/${REPO}/contents/${entry.path}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `chore(editorial): set ${entry.name} status to ${nextStatus}`,
+              content: encodeUtf8Base64(updatedRaw),
+              sha: entry.sha,
+              branch: BRANCH,
+            }),
+          });
+
+          await loadQueue();
+        } catch (err) {
+          if (toastEl) toastEl.textContent = err.message;
+        }
+      });
+
+      const saved = getStoredToken();
+      if (saved) verifyAndEnter(saved, Boolean(localStorage.getItem(STORAGE_KEY)));
     })();
   </script>
 </Layout>

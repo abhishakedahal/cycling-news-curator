@@ -10,6 +10,7 @@ interface Props {
   title?: string;
   activeTab?: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const settings = await getSiteSettings();
@@ -17,6 +18,7 @@ const {
   title = settings.siteTitle,
   activeTab = 'home',
   description = 'Curated cycling news from independent publications worldwide.',
+  noindex = false,
 } = Astro.props;
 ---
 
@@ -26,6 +28,7 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
