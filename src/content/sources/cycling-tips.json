@@ -1,0 +1,9 @@
+{
+  "name": "Cycling Tips",
+  "domain": "cyclingtips.com",
+  "rssUrl": "https://cyclingtips.com/feed/",
+  "defaultTopic": "pro-racing",
+  "enabled": true,
+  "trustTier": "secondary",
+  "logoColor": "#d93025"
+}

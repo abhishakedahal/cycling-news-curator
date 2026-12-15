@@ -1,0 +1,9 @@
+{
+  "name": "Bicycling Australia",
+  "domain": "bicyclingaustralia.com.au",
+  "rssUrl": "https://www.bicyclingaustralia.com.au/feed",
+  "defaultTopic": "pro-racing",
+  "enabled": true,
+  "trustTier": "secondary",
+  "logoColor": "#e37400"
+}

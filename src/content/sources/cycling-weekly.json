@@ -1,0 +1,9 @@
+{
+  "name": "Cycling Weekly",
+  "domain": "cyclingweekly.com",
+  "rssUrl": "https://www.cyclingweekly.com/feeds/all",
+  "defaultTopic": "pro-racing",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#c5221f"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "London Cycling Campaign",
+  "domain": "lcc.org.uk",
+  "rssUrl": "https://lcc.org.uk/feed/",
+  "defaultTopic": "local-advocacy",
+  "enabled": true,
+  "trustTier": "secondary",
+  "logoColor": "#0b8043"
+}
