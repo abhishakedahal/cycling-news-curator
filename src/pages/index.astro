@@ -306,6 +306,10 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
   </script>
 
   <style>
+    .news-ticker {
+      mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+    }
     .news-ticker-track {
       animation: news-ticker-scroll 60s linear infinite;
       width: max-content;
@@ -319,7 +323,11 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
       to { transform: translateX(-50%); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .news-ticker-track { animation: none; }
+      .news-ticker {
+      mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+    }
+    .news-ticker-track { animation: none; }
     }
   </style>
 </Layout>
