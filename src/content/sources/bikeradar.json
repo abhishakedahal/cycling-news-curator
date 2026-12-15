@@ -1,7 +1,7 @@
 {
   "name": "BikeRadar",
   "domain": "bikeradar.com",
-  "rssUrl": "https://www.bikeradar.com/feed",
+  "rssUrl": "https://feeds.purplemanager.com/193c804a-a673-47bd-b09b-11baf4822a17/bikeradar-news",
   "defaultTopic": "gear-tech",
   "enabled": true,
   "trustTier": "primary",
