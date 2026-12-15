@@ -18,7 +18,10 @@ export async function getPublishedStories(): Promise<StoryEntry[]> {
  * never moved ahead of, or behind, a story from a different day.
  * Input must already be sorted newest-first.
  */
-export function spreadBySource<T extends StoryEntry>(list: T[], minGap = 5): T[] {
+export function spreadBySource<T extends StoryEntry>(input: T[], minGap = 5): T[] {
+  const list = [...input].sort(
+    (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+  );
   const dayKey = (s: T) => s.data.publishedAt.toISOString().slice(0, 10);
   const result: T[] = [];
   let i = 0;
