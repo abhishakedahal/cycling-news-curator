@@ -1,0 +1,9 @@
+{
+  "name": "FlightGlobal",
+  "domain": "flightglobal.com",
+  "rssUrl": "https://www.flightglobal.com/rss/",
+  "defaultTopic": "aerospace-defense",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#188038"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Aviation Week",
+  "domain": "aviationweek.com",
+  "rssUrl": "https://aviationweek.com/rss.xml",
+  "defaultTopic": "aircraft",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#d93025"
+}

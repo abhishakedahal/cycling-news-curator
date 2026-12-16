@@ -1,6 +1,6 @@
 # Muse & AI Agent Curation Workflow
 
-This project is designed so an AI agent (such as **Meta Muse**, a custom MCP agent, or a scheduled GitHub Action) can research, cluster, and draft cycling news stories **without ever publishing directly without your approval**.
+This project is designed so an AI agent (such as **Meta Muse**, a custom MCP agent, or a scheduled GitHub Action) can research, cluster, and draft aviation news stories **without ever publishing directly without your approval**.
 
 ## The "Trust Ladder" Editorial Gate
 
@@ -16,7 +16,7 @@ Because Astro filters strictly on `status === 'published'` in `src/lib/stories.t
 
 ## Option A: Muse Agent Submitting via GitHub PRs or Local Repo
 
-1. **Fetch fresh candidates from your configured cycling feeds:**
+1. **Fetch fresh candidates from your configured aviation feeds:**
    ```bash
    node scripts/curate-feeds.mjs --limit=5
    ```
@@ -24,7 +24,7 @@ Because Astro filters strictly on `status === 'published'` in `src/lib/stories.t
 
 2. **Have Muse evaluate, cluster, and summarize:**
    Prompt Muse with instructions like:
-   > "Review the JSON candidates from `node scripts/curate-feeds.mjs`. Select the top 5 cycling stories, group any overlapping stories from different outlets into `relatedCoverage` clusters, write a neutral 1–2 sentence curator summary with proper source attribution, assign `topic` and `section`, and submit them using `scripts/submit-curated-story.mjs`."
+   > "Review the JSON candidates from `node scripts/curate-feeds.mjs`. Select the top 5 aviation stories, group overlapping coverage from different outlets into `relatedCoverage` clusters, write a neutral 1–2 sentence curator summary with source attribution, assign an aviation `topic` and `section`, and submit them using `scripts/submit-curated-story.mjs`."
 
 3. **Submit safely into the review queue:**
    ```bash
@@ -33,26 +33,26 @@ Because Astro filters strictly on `status === 'published'` in `src/lib/stories.t
    Example JSON accepted by `submit-curated-story.mjs`:
    ```json
    {
-     "title": "WorldTour Teams Test 32mm Tubeless Setups Ahead of Flanders",
-     "url": "https://www.cyclingnews.com/...",
-     "source": "Cyclingnews",
-     "sourceDomain": "cyclingnews.com",
-     "summary": "Several squads are trialing wider tire clearances for spring cobbles.",
-     "topic": "classics",
+     "title": "Airline Announces New Aircraft Fleet Investment",
+     "url": "https://simpleflying.com/...",
+     "source": "Simple Flying",
+     "sourceDomain": "simpleflying.com",
+     "summary": "The airline outlined how the planned aircraft additions fit its fleet and route strategy.",
+     "topic": "airlines",
      "section": "top-stories",
-     "clusterId": "flanders-tire-width",
-     "clusterTitle": "Classics Tire Width Shift",
+     "clusterId": "airline-fleet-investment",
+     "clusterTitle": "Airline Fleet Investment",
      "isLead": true,
      "curatorNotes": "Selected by Muse: high multi-outlet convergence.",
      "relatedCoverage": [
        {
-         "title": "Why 32mm tubeless is becoming the classics baseline",
-         "url": "https://escapecollective.com/...",
-         "source": "Escape Collective",
-         "sourceDomain": "escapecollective.com"
+         "title": "Industry analysis of the airline's fleet strategy",
+         "url": "https://aviationweek.com/...",
+         "source": "Aviation Week",
+         "sourceDomain": "aviationweek.com"
        }
      ],
-     "tags": ["Classics", "Tubeless"]
+     "tags": ["Airlines", "Fleet"]
    }
    ```
 

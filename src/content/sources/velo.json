@@ -1,9 +1,0 @@
-{
-  "name": "Velo",
-  "domain": "velo.outsideonline.com",
-  "rssUrl": "https://velo.outsideonline.com/feed/",
-  "defaultTopic": "pro-racing",
-  "enabled": true,
-  "trustTier": "primary",
-  "logoColor": "#e37400"
-}

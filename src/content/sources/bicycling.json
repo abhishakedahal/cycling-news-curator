@@ -1,9 +1,0 @@
-{
-  "name": "Bicycling",
-  "domain": "bicycling.com",
-  "rssUrl": "https://www.bicycling.com/rss/all.xml/",
-  "defaultTopic": "training",
-  "enabled": true,
-  "trustTier": "secondary",
-  "logoColor": "#9334e6"
-}

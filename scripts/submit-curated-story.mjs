@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Helper for AI agents (such as Muse) to submit curated cycling news stories
+ * Helper for AI agents (such as Muse) to submit curated aviation news stories
  * safely into the editorial review queue (status: "pending_review").
  *
  * Usage:
@@ -11,14 +11,14 @@ import path from 'node:path';
  */
 
 const ALLOWED_TOPICS = new Set([
-  'pro-racing',
-  'grand-tours',
-  'classics',
-  'gear-tech',
-  'gravel-mtb',
-  'training',
-  'womens-pro',
-  'local-advocacy',
+  'airlines',
+  'aircraft',
+  'aerospace-defense',
+  'safety-regulation',
+  'technology',
+  'airports',
+  'general-aviation',
+  'local-aviation',
 ]);
 
 const ALLOWED_SECTIONS = new Set([
@@ -58,7 +58,7 @@ function main() {
       throw new Error('Missing required fields: title, url, source, sourceDomain, summary');
     }
 
-    const topic = ALLOWED_TOPICS.has(item.topic) ? item.topic : 'pro-racing';
+    const topic = ALLOWED_TOPICS.has(item.topic) ? item.topic : 'airlines';
     const section = ALLOWED_SECTIONS.has(item.section) ? item.section : 'standard';
     const publishedAt = item.publishedAt ? new Date(item.publishedAt).toISOString() : new Date().toISOString();
     const datePrefix = publishedAt.slice(0, 10);

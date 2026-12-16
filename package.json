@@ -1,8 +1,8 @@
 {
-  "name": "cycling-news-curator",
+  "name": "aviation-news-curator",
   "type": "module",
   "version": "1.0.0",
-  "description": "Google News-style cycling news curator built with Astro, Sveltia CMS, and AI agent workflows for GitHub Pages.",
+  "description": "Google News-style aviation news curator built with Astro, Sveltia CMS, and AI agent workflows for GitHub Pages.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

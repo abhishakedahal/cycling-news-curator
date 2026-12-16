@@ -1,0 +1,9 @@
+{
+  "name": "NASA Aeronautics",
+  "domain": "nasa.gov",
+  "rssUrl": "https://www.nasa.gov/aeronautics/feed/",
+  "defaultTopic": "technology",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#1967d2"
+}

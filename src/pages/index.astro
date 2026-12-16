@@ -19,7 +19,7 @@ const moreTopStories = topStoriesAll.slice(2);
 
 const picksForYou = spreadBySource(stories.filter((s) => s.data.section === 'picks-for-you')).slice(0, 4);
 const localStories = spreadBySource(
-  stories.filter((s) => s.data.section === 'local' || s.data.topic === 'local-advocacy')
+  stories.filter((s) => s.data.section === 'local' || s.data.topic === 'local-aviation')
 );
 const localCountries = [...new Set(localStories.map((s) => s.data.location).filter(Boolean))].sort();
 const factChecks = stories.filter((s) => Boolean(s.data.factCheck)).slice(0, 3);

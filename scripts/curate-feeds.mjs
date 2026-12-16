@@ -68,7 +68,7 @@ function yamlEscape(str) {
 
 async function fetchFeed(source) {
   const res = await fetch(source.rssUrl, {
-    headers: { 'User-Agent': 'CyclingNewsCurator/1.0 (+https://github.com)' },
+    headers: { 'User-Agent': 'AviationNewsCurator/1.0 (+https://github.com)' },
     signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${source.rssUrl}`);

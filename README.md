@@ -1,6 +1,6 @@
-# Cycling News Curator
+# Aviation News Curator
 
-A Google News-inspired cycling news aggregator built for **GitHub Pages**, powered by **Astro**, **Tailwind CSS**, and **Sveltia CMS** with an AI-agent editorial workflow for **Muse**.
+A Google News-inspired aviation news aggregator built for **GitHub Pages**, powered by **Astro**, **Tailwind CSS**, and **Sveltia CMS** with an AI-agent editorial workflow for **Muse**.
 
 ## Architecture
 
@@ -25,7 +25,7 @@ npm run dev
 
 ## Deploying to GitHub Pages
 
-1. Edit `public/admin/config.yml` and replace `YOUR_GITHUB_USERNAME/cycling-news-curator` with your GitHub `username/repo`.
+1. Edit `public/admin/config.yml` and replace `abhishakedahal/aviation-news-curator` with your GitHub `username/repo` if you forked or renamed this repository.
 2. Push this repository to GitHub (`main` branch).
 3. In your GitHub repo settings: **Settings → Pages → Source → GitHub Actions**.
 4. Visit `https://<username>.github.io/<repo>/admin/` and sign in with a **GitHub Fine-grained Personal Access Token** (`Contents: Read and write` + `Pull requests: Read and write`).

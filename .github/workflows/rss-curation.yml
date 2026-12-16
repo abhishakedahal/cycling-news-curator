@@ -1,4 +1,4 @@
-name: Curate Cycling RSS Feeds (Pending Review PR)
+name: Curate Aviation RSS Feeds (Pending Review PR)
 
 on:
   workflow_dispatch:
@@ -26,17 +26,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Fetch cycling RSS feeds as pending_review drafts
+      - name: Fetch aviation RSS feeds as pending_review drafts
         run: node scripts/curate-feeds.mjs --write-pending --limit=3
 
       - name: Open Pull Request for editorial review
         uses: peter-evans/create-pull-request@v7
         with:
-          commit-message: "chore(curation): queue new cycling stories for review"
-          title: "Curated Cycling News Queue (Pending Review)"
+          commit-message: "chore(curation): queue new aviation stories for review"
+          title: "Curated Aviation News Queue (Pending Review)"
           body: |
             Automated RSS scan created new `status: pending_review` story files in `src/content/stories/`.
             - Nothing is published to the live site until `status` is changed to `published` and this PR is merged.
             - Review and edit entries directly in Sveltia CMS (`/admin/`) or in this Pull Request.
-          branch: curation/rss-queue
+          branch: curation/aviation-rss-queue
           delete-branch: true

@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: abhishakedahal/cycling-news-curator
+  repo: abhishakedahal/aviation-news-curator
   branch: main
 
 # WordPress-like Draft -> In Review -> Ready workflow via GitHub Pull Requests:
@@ -65,7 +65,7 @@ collections:
       - label: "Publisher Domain (for favicon)"
         name: "sourceDomain"
         widget: "string"
-        hint: "e.g., cyclingnews.com, escapecollective.com"
+        hint: "e.g., simpleflying.com, aviationweek.com"
       - label: "Publisher Badge Color"
         name: "sourceColor"
         widget: "string"
@@ -82,21 +82,21 @@ collections:
         name: "topic"
         widget: "select"
         options:
-          - { label: "Pro Racing", value: "pro-racing" }
-          - { label: "Grand Tours", value: "grand-tours" }
-          - { label: "Spring Classics", value: "classics" }
-          - { label: "Gear & Tech", value: "gear-tech" }
-          - { label: "Gravel & MTB", value: "gravel-mtb" }
-          - { label: "Training & Nutrition", value: "training" }
-          - { label: "Women's Pro", value: "womens-pro" }
-          - { label: "Local & Advocacy", value: "local-advocacy" }
+          - { label: "Airlines", value: "airlines" }
+          - { label: "Aircraft", value: "aircraft" }
+          - { label: "Aerospace & Defense", value: "aerospace-defense" }
+          - { label: "Safety & Regulation", value: "safety-regulation" }
+          - { label: "Technology", value: "technology" }
+          - { label: "Airports & Infrastructure", value: "airports" }
+          - { label: "General Aviation", value: "general-aviation" }
+          - { label: "Local Aviation", value: "local-aviation" }
       - label: "Homepage Section Placement"
         name: "section"
         widget: "select"
         options:
           - { label: "Top Stories (Hero Cluster)", value: "top-stories" }
           - { label: "Picks for You (Right Rail)", value: "picks-for-you" }
-          - { label: "Local Cycling News", value: "local" }
+          - { label: "Local Aviation News", value: "local" }
           - { label: "News Showcase", value: "showcase" }
           - { label: "Standard Topic Feed", value: "standard" }
         default: "standard"
@@ -165,7 +165,7 @@ collections:
       - { label: "Publication Name", name: "name", widget: "string" }
       - { label: "Domain", name: "domain", widget: "string" }
       - { label: "RSS Feed URL", name: "rssUrl", widget: "string" }
-      - { label: "Default Topic", name: "defaultTopic", widget: "select", options: ["pro-racing", "grand-tours", "classics", "gear-tech", "gravel-mtb", "training", "womens-pro", "local-advocacy"] }
+      - { label: "Default Topic", name: "defaultTopic", widget: "select", options: ["airlines", "aircraft", "aerospace-defense", "safety-regulation", "technology", "airports", "general-aviation", "local-aviation"] }
       - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
       - { label: "Trust Tier", name: "trustTier", widget: "select", options: ["primary", "secondary"], default: "primary" }
       - { label: "Brand Color (Hex)", name: "logoColor", widget: "string", default: "#1a73e8" }

@@ -1,9 +1,0 @@
-{
-  "name": "The British Continental",
-  "domain": "thebritishcontinental.co.uk",
-  "rssUrl": "https://thebritishcontinental.co.uk/feed/",
-  "defaultTopic": "local-advocacy",
-  "enabled": true,
-  "trustTier": "secondary",
-  "logoColor": "#1a73e8"
-}

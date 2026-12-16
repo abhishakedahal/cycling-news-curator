@@ -1,0 +1,9 @@
+{
+  "name": "The Aviationist",
+  "domain": "theaviationist.com",
+  "rssUrl": "https://theaviationist.com/feed/",
+  "defaultTopic": "safety-regulation",
+  "enabled": true,
+  "trustTier": "secondary",
+  "logoColor": "#8430ce"
+}

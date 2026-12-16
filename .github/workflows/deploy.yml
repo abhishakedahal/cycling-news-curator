@@ -1,4 +1,4 @@
-name: Deploy Cycling News Curator to GitHub Pages
+name: Deploy Aviation News Curator to GitHub Pages
 
 on:
   push:

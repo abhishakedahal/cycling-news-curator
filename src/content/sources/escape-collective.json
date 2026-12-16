@@ -1,9 +1,0 @@
-{
-  "name": "Escape Collective",
-  "domain": "escapecollective.com",
-  "rssUrl": "https://escapecollective.com/feed/",
-  "defaultTopic": "gear-tech",
-  "enabled": true,
-  "trustTier": "primary",
-  "logoColor": "#1a73e8"
-}

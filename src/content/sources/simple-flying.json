@@ -1,0 +1,9 @@
+{
+  "name": "Simple Flying",
+  "domain": "simpleflying.com",
+  "rssUrl": "https://simpleflying.com/feed/",
+  "defaultTopic": "airlines",
+  "enabled": true,
+  "trustTier": "primary",
+  "logoColor": "#1a73e8"
+}
