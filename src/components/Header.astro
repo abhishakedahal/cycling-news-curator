@@ -39,9 +39,7 @@ const primaryLinks = [
       <a href={withBase('/')} class="flex items-center gap-1.5 select-none">
         <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#1a73e8] text-white">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="6.5" cy="16.5" r="3.5" />
-            <circle cx="17.5" cy="16.5" r="3.5" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 16.5 11 9.5h4l2.5 7M11 9.5l1.5 7H6.5M14.5 7h3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="m3 12 18-7-6 7 6 7-18-7Zm0 0h12m-5 0-3 7m3-7-3-7" />
           </svg>
         </span>
         <span class="text-[21px] tracking-tight font-medium text-[var(--gn-text)]">
@@ -61,7 +59,7 @@ const primaryLinks = [
           id="gn-search-input"
           type="search"
           autocomplete="off"
-          placeholder="Search for cycling topics, teams, gear & sources"
+          placeholder="Search aviation topics, airlines, aircraft & sources"
           class="w-full bg-transparent text-sm text-[var(--gn-text)] placeholder-[var(--gn-text-muted)] outline-none"
         />
         <button
@@ -198,7 +196,7 @@ const primaryLinks = [
 
     <div class="my-2 border-t border-[var(--gn-divider)]"></div>
     <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--gn-text-muted)]">
-      Cycling Topics
+      Aviation Topics
     </p>
     {TOPICS.map((topic) => (
       <a

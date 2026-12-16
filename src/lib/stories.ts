@@ -56,15 +56,15 @@ export async function getSiteSettings() {
   const entries = await getCollection('settings');
   return (
     entries[0]?.data ?? {
-      siteTitle: 'Cycling News',
-      brandPrefix: 'Cycling',
+      siteTitle: 'Aviation News',
+      brandPrefix: 'Aviation',
       brandSuffix: 'News',
-      localRegion: 'Girona & Boulder',
-      weatherLabel: 'Girona, ES',
+      localRegion: 'Your region',
+      weatherLabel: 'Local airport',
       weatherTemp: '16°C',
-      weatherSummary: 'Clear · Ideal tailwinds on Els Àngels',
-      featuredTopicTitle: 'Tour & Classics Tracker',
-      curatorBannerText: 'Curated from independent cycling publications worldwide.',
+      weatherSummary: 'Clear skies · winds 11 km/h',
+      featuredTopicTitle: 'Commercial Aviation & Aerospace Briefing',
+      curatorBannerText: 'Independent aviation coverage from trusted publications worldwide.',
     }
   );
 }

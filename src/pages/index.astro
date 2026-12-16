@@ -39,7 +39,7 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
 });
 ---
 
-<Layout title={`${settings.siteTitle} — Curated Cycling News`} activeTab="home">
+<Layout title={`${settings.siteTitle} — Curated Aviation News`} activeTab="home">
   <div class="max-w-[1280px] mx-auto px-3 sm:px-6 pt-5 pb-8">
     <!-- Briefing Header + Weather/Conditions Widget (Google News signature top bar) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
@@ -52,7 +52,7 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
 
       <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[var(--gn-surface)] border border-[var(--gn-border)] w-full max-w-full min-w-0 overflow-hidden sm:w-auto sm:flex-1 sm:max-w-[560px]">
         <span class="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[var(--gn-accent-text)]">Latest</span>
-        <div class="news-ticker min-w-0 flex-1 overflow-hidden" aria-label="Latest cycling news">
+        <div class="news-ticker min-w-0 flex-1 overflow-hidden" aria-label="Latest aviation news">
           <div class="news-ticker-track flex whitespace-nowrap">
             {[0, 1].map((copy) => (
               <span class="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
@@ -83,7 +83,7 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
         <section class="gn-card p-5 border border-[var(--gn-border)]/60">
           <div class="flex items-center justify-between mb-4 pb-3 border-b border-[var(--gn-divider)]">
             <a
-              href={withBase('/topic/pro-racing/')}
+              href={withBase('/topic/airlines/')}
               class="inline-flex items-center gap-1 text-[20px] font-normal text-[var(--gn-accent-text)] hover:underline"
             >
               <span>Top stories</span>
@@ -118,14 +118,14 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
           )}
         </section>
 
-        <!-- Local Cycling News Card -->
+        <!-- Local Aviation News Card -->
         <section class="gn-card p-5 border border-[var(--gn-border)]/60">
           <div class="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:justify-between mb-4 pb-3 border-b border-[var(--gn-divider)]">
             <a
-              href={withBase('/topic/local-advocacy/')}
+              href={withBase('/topic/local-aviation/')}
               class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[20px] font-normal text-[#007b83] dark:text-teal-400 hover:underline"
             >
-              <span>Local cycling news</span>
+              <span>Local aviation news</span>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
               </svg>
@@ -136,7 +136,7 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
               </span>
               <select
                 id="local-country-select"
-                aria-label="Choose your country for local cycling news"
+                aria-label="Choose your country for local aviation news"
                 class="max-w-full text-xs px-2 py-1 rounded-full bg-[var(--gn-chip-bg)] text-[var(--gn-text-secondary)] border border-[var(--gn-border)] cursor-pointer"
               >
                 {localCountries.map((country) => (
@@ -246,7 +246,7 @@ const todayFormatted = new Date().toLocaleDateString('en-US', {
       <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-[22px] font-normal text-[var(--gn-text)]">Your topics</h2>
-          <p class="text-xs text-[var(--gn-text-muted)]">Explore curated cycling coverage by beat</p>
+          <p class="text-xs text-[var(--gn-text-muted)]">Explore curated aviation coverage by beat</p>
         </div>
         <a
           href={withBase('/following/')}
