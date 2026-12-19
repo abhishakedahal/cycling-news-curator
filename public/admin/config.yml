@@ -59,6 +59,7 @@ collections:
       - label: "Original Article URL"
         name: "url"
         widget: "string"
+        hint: "Full URL including https:// — a bare domain will be normalised, but https:// is preferred"
       - label: "Publisher Name"
         name: "source"
         widget: "string"
