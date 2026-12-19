@@ -6,7 +6,7 @@ url: google.com
 source: Abhishek Test
 sourceDomain: google.com
 sourceColor: '#1a73e8'
-image: ''
+image: https://picsum.photos/id/30/1920/1280.webp
 summary: This is a test
 topic: pro-racing
 section: top-stories
